@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-question
+      author: question-service
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE catalog.question (
+                id uuid PRIMARY KEY,
+                created_at timestamptz NOT NULL,
+                updated_at timestamptz NOT NULL
+              )
+        - sql:
+            sql: |
+              CREATE TABLE catalog.question_phrasing (
+                id uuid PRIMARY KEY,
+                question_id uuid NOT NULL REFERENCES catalog.question (id),
+                text text NOT NULL,
+                normalized_text text NOT NULL,
+                token_signature text NOT NULL,
+                core_text text NOT NULL,
+                core_signature text NOT NULL,
+                is_canonical boolean NOT NULL,
+                created_at timestamptz NOT NULL,
+                CONSTRAINT uq_question_phrasing_normalized UNIQUE (normalized_text)
+              )
+        - sql:
+            sql: CREATE UNIQUE INDEX uq_question_phrasing_canonical ON catalog.question_phrasing (question_id) WHERE is_canonical
+        - sql:
+            sql: CREATE INDEX idx_question_phrasing_question ON catalog.question_phrasing (question_id)
+        - sql:
+            sql: CREATE INDEX idx_question_phrasing_token_signature ON catalog.question_phrasing (token_signature)
+        - sql:
+            sql: CREATE INDEX idx_question_phrasing_core_signature ON catalog.question_phrasing (core_signature)
+        - sql:
+            sql: CREATE INDEX idx_phrasing_core_trgm ON catalog.question_phrasing USING gin (core_text gin_trgm_ops)

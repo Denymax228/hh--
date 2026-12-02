@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-submission
+      author: question-service
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE catalog.interview_submission (
+                id uuid PRIMARY KEY,
+                author_id varchar(64) NOT NULL,
+                status varchar(32) NOT NULL,
+                requested_company_id uuid REFERENCES catalog.company (id),
+                proposed_company_name varchar(300),
+                resolved_company_id uuid REFERENCES catalog.company (id),
+                interview_date date NOT NULL,
+                moderator_id varchar(64),
+                moderation_comment text,
+                decided_at timestamptz,
+                created_at timestamptz NOT NULL,
+                updated_at timestamptz NOT NULL,
+                CONSTRAINT chk_submission_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+                CONSTRAINT chk_submission_company_request CHECK (
+                  (
+                    requested_company_id IS NOT NULL
+                    AND (proposed_company_name IS NULL OR btrim(proposed_company_name) = '')
+                  )
+                  OR
+                  (
+                    requested_company_id IS NULL
+                    AND proposed_company_name IS NOT NULL
+                    AND btrim(proposed_company_name) <> ''
+                  )
+                ),
+                CONSTRAINT chk_submission_resolved CHECK (
+                  (status = 'APPROVED' AND resolved_company_id IS NOT NULL)
+                  OR
+                  (status IN ('PENDING', 'REJECTED') AND resolved_company_id IS NULL)
+                )
+              )
+        - sql:
+            sql: CREATE INDEX idx_submission_status_created ON catalog.interview_submission (status, created_at)
+        - sql:
+            sql: CREATE INDEX idx_submission_author ON catalog.interview_submission (author_id)
+        - sql:
+            sql: CREATE INDEX idx_submission_interview_date ON catalog.interview_submission (interview_date)
+        - sql:
+            sql: |
+              CREATE TABLE catalog.submission_question (
+                id uuid PRIMARY KEY,
+                submission_id uuid NOT NULL REFERENCES catalog.interview_submission (id),
+                position integer NOT NULL,
+                raw_text text NOT NULL,
+                normalized_text text NOT NULL,
+                resolution varchar(32) NOT NULL,
+                resolved_question_id uuid REFERENCES catalog.question (id),
+                linked_existing_question boolean NOT NULL DEFAULT false,
+                CONSTRAINT uq_submission_question_position UNIQUE (submission_id, position),
+                CONSTRAINT uq_submission_question_normalized UNIQUE (submission_id, normalized_text),
+                CONSTRAINT chk_submission_question_resolution CHECK (resolution IN ('PENDING', 'LINKED', 'CREATED'))
+              )
+        - sql:
+            sql: CREATE INDEX idx_submission_question_submission ON catalog.submission_question (submission_id)

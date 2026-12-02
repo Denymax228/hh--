@@ -1,0 +1,16 @@
+.idea/
+.cursor/
+.vscode/
+.DS_Store
+*.iml
+
+Server/.env
+
+Client/node_modules/
+Client/dist/
+
+**/.gradle/
+**/build/
+**/bin/
+**/out/
+*.log

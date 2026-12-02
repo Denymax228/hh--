@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: question-service
+
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      connection-init-sql: SET search_path TO catalog, public
+
+  jpa:
+    open-in-view: false
+    show-sql: ${SHOW_SQL:false}
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: catalog
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    liquibase-schema: public
+    default-schema: catalog
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+          audiences:
+            - interviewpulse-api
+
+app:
+  security:
+    roles-claim: ${KEYCLOAK_ROLES_CLAIM}
+    client-id: ${KEYCLOAK_CLIENT_ID:}
+
+meili:
+  enabled: ${MEILI_ENABLED:false}
+  host: ${MEILI_HOST:http://127.0.0.1:7700}
+  api-key: ${MEILI_MASTER_KEY:}
+  timeout-ms: ${MEILI_TIMEOUT_MS:800}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

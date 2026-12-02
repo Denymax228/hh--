@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-question-occurrence
+      author: question-service
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE catalog.question_occurrence (
+                id uuid PRIMARY KEY,
+                question_id uuid NOT NULL REFERENCES catalog.question (id),
+                company_id uuid NOT NULL REFERENCES catalog.company (id),
+                submission_id uuid NOT NULL REFERENCES catalog.interview_submission (id),
+                submission_question_id uuid NOT NULL REFERENCES catalog.submission_question (id),
+                interview_date date NOT NULL,
+                created_at timestamptz NOT NULL,
+                CONSTRAINT uq_occurrence_submission_question UNIQUE (submission_question_id),
+                CONSTRAINT uq_occurrence_submission_question_meaning UNIQUE (submission_id, question_id)
+              )
+        - sql:
+            sql: CREATE INDEX idx_occurrence_company_date ON catalog.question_occurrence (company_id, interview_date)
+        - sql:
+            sql: CREATE INDEX idx_occurrence_question_date ON catalog.question_occurrence (question_id, interview_date)
+        - sql:
+            sql: CREATE INDEX idx_occurrence_interview_date ON catalog.question_occurrence (interview_date)

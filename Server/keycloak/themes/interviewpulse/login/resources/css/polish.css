@@ -1,0 +1,12 @@
+.pf-v5-c-login__header #kc-header-wrapper.pf-v5-c-brand {
+  color: #343a40 !important;
+  -webkit-text-fill-color: #343a40;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  font-size: 1.25rem !important;
+  font-weight: 650 !important;
+}
+
+.pf-v5-c-login__main-header {
+  border-top: 0 !important;
+}

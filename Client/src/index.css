@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-graphite: #343a40;
+  --color-blue: #4389e8;
+  --color-lime: #b7e77b;
+  --color-red: #e56b75;
+  --color-sky: #b9d7fa;
+  --color-mint: #bfe9df;
+  --color-lavender: #d8c8f5;
+  --color-peach: #f6d6b8;
+
+  --color-primary-action: #2173e4;
+  --color-primary-hover: #1965cc;
+  --color-primary-active: #165ab6;
+  --color-danger-action: #dc3644;
+  --color-danger-hover: #cc2432;
+  --color-danger-active: #b6202c;
+  --color-cta-hover: #aae364;
+  --color-cta-active: #a1e052;
+
+  --shadow-glow-blue: 0 10px 28px color-mix(in srgb, var(--color-blue) 32%, transparent);
+  --shadow-card: 0 12px 32px color-mix(in srgb, var(--color-graphite) 10%, transparent);
+}
+
+@utility border-line {
+  border-color: color-mix(in srgb, var(--color-graphite) 12%, white);
+}
+
+@utility border-control {
+  border-color: color-mix(in srgb, var(--color-graphite) 55%, white);
+}
+
+@utility bg-chip {
+  background-color: color-mix(in srgb, var(--color-graphite) 6%, white);
+}
+
+@utility bg-chip-hover {
+  background-color: color-mix(in srgb, var(--color-graphite) 12%, white);
+}
+
+@utility text-muted {
+  color: color-mix(in srgb, var(--color-graphite) 70%, white);
+}
+
+@utility text-chip {
+  color: color-mix(in srgb, var(--color-graphite) 75%, white);
+}
+
+@utility text-soft {
+  color: color-mix(in srgb, var(--color-graphite) 80%, white);
+}

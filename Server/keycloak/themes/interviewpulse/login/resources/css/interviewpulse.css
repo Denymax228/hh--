@@ -1,0 +1,137 @@
+:root {
+  --ip-graphite: #343a40;
+  --ip-action: #2173e4;
+  --ip-action-hover: #1965cc;
+  --ip-line: color-mix(in srgb, #343a40 12%, white);
+  --ip-muted: color-mix(in srgb, #343a40 70%, white);
+  --ip-soft: color-mix(in srgb, #343a40 80%, white);
+}
+
+html,
+body#keycloak-bg {
+  min-height: 100%;
+  background: #fff !important;
+  color: var(--ip-graphite);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body#keycloak-bg {
+  background:
+    radial-gradient(circle at 8% 16%, rgb(185 215 250 / 70%) 0, transparent 26%),
+    radial-gradient(circle at 94% 10%, rgb(191 233 223 / 75%) 0, transparent 24%),
+    radial-gradient(circle at 72% 92%, rgb(216 200 245 / 70%) 0, transparent 24%),
+    radial-gradient(circle at 14% 88%, rgb(246 214 184 / 75%) 0, transparent 22%),
+    #fff !important;
+}
+
+.pf-v5-c-login {
+  min-height: 100vh;
+}
+
+.pf-v5-c-login__header {
+  margin-bottom: 0.5rem;
+}
+
+.pf-v5-c-login__header .pf-v5-c-brand,
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  color: var(--ip-graphite) !important;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  width: 1.6rem;
+  height: 1.6rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h4l2.2-5.5L12 17l2.4-5H21' fill='none' stroke='%234389E8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pf-v5-c-login__main {
+  --pf-v5-c-login__main--BorderTopColor: var(--ip-line);
+  border: 1px solid var(--ip-line) !important;
+  border-radius: 1rem;
+  box-shadow: 0 12px 32px color-mix(in srgb, #343a40 10%, transparent);
+  background: #fff;
+}
+
+#kc-page-title {
+  color: var(--ip-graphite);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+#kc-page-title::after {
+  content: "Продолжите в InterviewPulse";
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--ip-muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.pf-v5-c-form__label-text,
+.pf-v5-c-check__label {
+  color: var(--ip-soft);
+  font-size: 0.875rem;
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderRadius: 0.75rem;
+  min-height: 3rem;
+  border: 1px solid var(--ip-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: #4389e8;
+  outline: 2px solid rgb(67 137 232 / 35%);
+  outline-offset: 1px;
+}
+
+.pf-v5-c-form-control > input {
+  color: var(--ip-graphite);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: #2173e4;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: #2173e4 !important;
+  color: #fff !important;
+  font-weight: 600;
+  min-height: 2.75rem;
+  box-shadow: 0 10px 28px rgb(67 137 232 / 32%);
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  background-color: #1965cc !important;
+}
+
+.pf-v5-c-login__main-footer a,
+#kc-registration a,
+#kc-form-options a {
+  color: #2173e4;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pf-v5-c-login__main-footer,
+#kc-registration,
+#kc-info-wrapper {
+  color: var(--ip-muted);
+}
+
+.pf-v5-c-button.pf-m-control {
+  border-radius: 0.75rem;
+  color: var(--ip-graphite);
+}

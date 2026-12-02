@@ -1,0 +1,1707 @@
+[
+  {
+    "canonical": "Java",
+    "aliases": [
+      "java",
+      "джава",
+      "джавва"
+    ]
+  },
+  {
+    "canonical": "JavaScript",
+    "aliases": [
+      "javascript",
+      "java script",
+      "js",
+      "джаваскрипт",
+      "джава скрипт",
+      "яваскрипт",
+      "javasript",
+      "javascipt",
+      "javscript"
+    ]
+  },
+  {
+    "canonical": "TypeScript",
+    "aliases": [
+      "typescript",
+      "type script",
+      "ts",
+      "тайпскрипт",
+      "тайп скрипт",
+      "typesript",
+      "typscript"
+    ]
+  },
+  {
+    "canonical": "Kotlin",
+    "aliases": [
+      "kotlin",
+      "котлин"
+    ]
+  },
+  {
+    "canonical": "Python",
+    "aliases": [
+      "python",
+      "питон",
+      "пайтон",
+      "pyton",
+      "phyton"
+    ]
+  },
+  {
+    "canonical": "Go",
+    "aliases": [
+      "go",
+      "golang",
+      "голанг",
+      "го",
+      "гоу"
+    ]
+  },
+  {
+    "canonical": "C#",
+    "aliases": [
+      "csharp",
+      "c sharp",
+      "си шарп",
+      "сишарп",
+      "шарп"
+    ]
+  },
+  {
+    "canonical": "C++",
+    "aliases": [
+      "cpp",
+      "cplusplus",
+      "c plus plus",
+      "си плюс плюс",
+      "сипп"
+    ]
+  },
+  {
+    "canonical": "PHP",
+    "aliases": [
+      "php",
+      "пхп"
+    ]
+  },
+  {
+    "canonical": "Ruby",
+    "aliases": [
+      "ruby",
+      "руби"
+    ]
+  },
+  {
+    "canonical": "Ruby on Rails",
+    "aliases": [
+      "ruby on rails",
+      "rails",
+      "рельсы"
+    ]
+  },
+  {
+    "canonical": "Swift",
+    "aliases": [
+      "swift",
+      "свифт"
+    ]
+  },
+  {
+    "canonical": "Rust",
+    "aliases": [
+      "rust",
+      "раст"
+    ]
+  },
+  {
+    "canonical": "Scala",
+    "aliases": [
+      "scala",
+      "скала"
+    ]
+  },
+  {
+    "canonical": "Dart",
+    "aliases": [
+      "dart",
+      "дарт"
+    ]
+  },
+  {
+    "canonical": "Haskell",
+    "aliases": [
+      "haskell",
+      "хаскель",
+      "хаскелл"
+    ]
+  },
+  {
+    "canonical": "Perl",
+    "aliases": [
+      "perl",
+      "перл"
+    ]
+  },
+  {
+    "canonical": "1C",
+    "aliases": [
+      "1c",
+      "1с",
+      "одинэс",
+      "один с"
+    ]
+  },
+  {
+    "canonical": "SQL",
+    "aliases": [
+      "sql",
+      "сиквел"
+    ]
+  },
+  {
+    "canonical": "HTML",
+    "aliases": [
+      "html",
+      "хтмл"
+    ]
+  },
+  {
+    "canonical": "CSS",
+    "aliases": [
+      "css",
+      "цсс"
+    ]
+  },
+  {
+    "canonical": "Sass",
+    "aliases": [
+      "sass",
+      "scss",
+      "сасс"
+    ]
+  },
+  {
+    "canonical": "JSON",
+    "aliases": [
+      "json",
+      "джсон"
+    ]
+  },
+  {
+    "canonical": "XML",
+    "aliases": [
+      "xml",
+      "хмл"
+    ]
+  },
+  {
+    "canonical": "YAML",
+    "aliases": [
+      "yaml",
+      "ямл",
+      "ямль"
+    ]
+  },
+  {
+    "canonical": "HTTP",
+    "aliases": [
+      "http",
+      "хттп"
+    ]
+  },
+  {
+    "canonical": "HTTPS",
+    "aliases": [
+      "https",
+      "хттпс"
+    ]
+  },
+  {
+    "canonical": "JWT",
+    "aliases": [
+      "jwt",
+      "джвт",
+      "жвт"
+    ]
+  },
+  {
+    "canonical": "OAuth",
+    "aliases": [
+      "oauth",
+      "oauth2",
+      "оаус",
+      "оаут"
+    ]
+  },
+  {
+    "canonical": "REST",
+    "aliases": [
+      "rest",
+      "рест"
+    ]
+  },
+  {
+    "canonical": "GraphQL",
+    "aliases": [
+      "graphql",
+      "graph ql",
+      "графкл",
+      "граф кл"
+    ]
+  },
+  {
+    "canonical": "gRPC",
+    "aliases": [
+      "grpc",
+      "грпц"
+    ]
+  },
+  {
+    "canonical": "WebSocket",
+    "aliases": [
+      "websocket",
+      "web socket",
+      "вебсокет",
+      "веб сокет"
+    ]
+  },
+  {
+    "canonical": "SOAP",
+    "aliases": [
+      "soap",
+      "соап"
+    ]
+  },
+  {
+    "canonical": "CORS",
+    "aliases": [
+      "cors",
+      "корс"
+    ]
+  },
+  {
+    "canonical": "API",
+    "aliases": [
+      "api",
+      "апи"
+    ]
+  },
+  {
+    "canonical": "UI",
+    "aliases": [
+      "ui",
+      "юай"
+    ]
+  },
+  {
+    "canonical": "UX",
+    "aliases": [
+      "ux",
+      "юикс"
+    ]
+  },
+  {
+    "canonical": "TCP",
+    "aliases": [
+      "tcp",
+      "тсп"
+    ]
+  },
+  {
+    "canonical": "UDP",
+    "aliases": [
+      "udp",
+      "удп"
+    ]
+  },
+  {
+    "canonical": "OS",
+    "aliases": [
+      "os",
+      "ос"
+    ]
+  },
+  {
+    "canonical": "JVM",
+    "aliases": [
+      "jvm",
+      "джвм"
+    ]
+  },
+  {
+    "canonical": "JDK",
+    "aliases": [
+      "jdk",
+      "ждк"
+    ]
+  },
+  {
+    "canonical": "Maven",
+    "aliases": [
+      "maven",
+      "мавен",
+      "мейвен"
+    ]
+  },
+  {
+    "canonical": "Gradle",
+    "aliases": [
+      "gradle",
+      "грейдл",
+      "градл"
+    ]
+  },
+  {
+    "canonical": "Spring",
+    "aliases": [
+      "spring",
+      "спринг"
+    ]
+  },
+  {
+    "canonical": "Spring Boot",
+    "aliases": [
+      "spring boot",
+      "springboot",
+      "spring-boot",
+      "спринг бут",
+      "спрингбут"
+    ]
+  },
+  {
+    "canonical": "Spring Security",
+    "aliases": [
+      "spring security",
+      "springsecurity",
+      "спринг секьюрити",
+      "спринг секюрити",
+      "спрингсекьюрити"
+    ]
+  },
+  {
+    "canonical": "Spring Data",
+    "aliases": [
+      "spring data",
+      "springdata",
+      "спринг дата",
+      "спрингдата"
+    ]
+  },
+  {
+    "canonical": "Spring Cloud",
+    "aliases": [
+      "spring cloud",
+      "спринг клауд",
+      "спрингклауд"
+    ]
+  },
+  {
+    "canonical": "Spring WebFlux",
+    "aliases": [
+      "webflux",
+      "spring webflux",
+      "вебфлакс"
+    ]
+  },
+  {
+    "canonical": "Hibernate",
+    "aliases": [
+      "hibernate",
+      "хибернейт",
+      "хайбернейт",
+      "гибернейт"
+    ]
+  },
+  {
+    "canonical": "JPA",
+    "aliases": [
+      "jpa",
+      "джпа"
+    ]
+  },
+  {
+    "canonical": "JDBC",
+    "aliases": [
+      "jdbc",
+      "ждбс"
+    ]
+  },
+  {
+    "canonical": "MyBatis",
+    "aliases": [
+      "mybatis",
+      "майбатис",
+      "мибатис"
+    ]
+  },
+  {
+    "canonical": "Lombok",
+    "aliases": [
+      "lombok",
+      "ломбок"
+    ]
+  },
+  {
+    "canonical": "MapStruct",
+    "aliases": [
+      "mapstruct",
+      "мапстракт",
+      "мапструк"
+    ]
+  },
+  {
+    "canonical": "Tomcat",
+    "aliases": [
+      "tomcat",
+      "томкат",
+      "томкэт"
+    ]
+  },
+  {
+    "canonical": "Netty",
+    "aliases": [
+      "netty",
+      "нетти"
+    ]
+  },
+  {
+    "canonical": "Apache",
+    "aliases": [
+      "apache",
+      "апач"
+    ]
+  },
+  {
+    "canonical": "Nginx",
+    "aliases": [
+      "nginx",
+      "нжинкс",
+      "энжинкс"
+    ]
+  },
+  {
+    "canonical": "Jetty",
+    "aliases": [
+      "jetty",
+      "джетти"
+    ]
+  },
+  {
+    "canonical": "Flyway",
+    "aliases": [
+      "flyway",
+      "флайвей"
+    ]
+  },
+  {
+    "canonical": "Liquibase",
+    "aliases": [
+      "liquibase",
+      "ликвибейз",
+      "ликвидбейс"
+    ]
+  },
+  {
+    "canonical": "Keycloak",
+    "aliases": [
+      "keycloak",
+      "кейклок",
+      "киклок"
+    ]
+  },
+  {
+    "canonical": "HashMap",
+    "aliases": [
+      "hashmap",
+      "hash map",
+      "хэш мэп",
+      "хэшмэп",
+      "хеш мэп",
+      "хешмэп",
+      "хешмеп",
+      "хэшмап",
+      "хешмап",
+      "хэш меп",
+      "хеш меп"
+    ]
+  },
+  {
+    "canonical": "HashSet",
+    "aliases": [
+      "hashset",
+      "hash set",
+      "хэшсет",
+      "хешсет",
+      "хэш сет",
+      "хеш сет"
+    ]
+  },
+  {
+    "canonical": "Hashtable",
+    "aliases": [
+      "hashtable",
+      "hash table",
+      "хэштаблица",
+      "хештаблица"
+    ]
+  },
+  {
+    "canonical": "ArrayList",
+    "aliases": [
+      "arraylist",
+      "array list",
+      "эррейлист",
+      "эррей лист",
+      "аррейлист"
+    ]
+  },
+  {
+    "canonical": "LinkedList",
+    "aliases": [
+      "linkedlist",
+      "linked list",
+      "линкедлист",
+      "линкед лист"
+    ]
+  },
+  {
+    "canonical": "ConcurrentHashMap",
+    "aliases": [
+      "concurrenthashmap",
+      "concurrent hash map",
+      "конкарент хэш мап",
+      "конкарентхэшмап"
+    ]
+  },
+  {
+    "canonical": "TreeMap",
+    "aliases": [
+      "treemap",
+      "tree map",
+      "тримап",
+      "три мэп"
+    ]
+  },
+  {
+    "canonical": "String",
+    "aliases": [
+      "string",
+      "стринг"
+    ]
+  },
+  {
+    "canonical": "StringBuilder",
+    "aliases": [
+      "stringbuilder",
+      "string builder",
+      "стрингбилдер",
+      "стринг билдер"
+    ]
+  },
+  {
+    "canonical": "Thread",
+    "aliases": [
+      "thread",
+      "тред",
+      "трэд"
+    ]
+  },
+  {
+    "canonical": "synchronized",
+    "aliases": [
+      "synchronized",
+      "синхронизед"
+    ]
+  },
+  {
+    "canonical": "volatile",
+    "aliases": [
+      "volatile",
+      "волатайл",
+      "волатиль"
+    ]
+  },
+  {
+    "canonical": "Optional",
+    "aliases": [
+      "optional",
+      "опционал",
+      "опшионал"
+    ]
+  },
+  {
+    "canonical": "Stream API",
+    "aliases": [
+      "stream api",
+      "streamapi",
+      "стрим апи",
+      "стримапи"
+    ]
+  },
+  {
+    "canonical": "CompletableFuture",
+    "aliases": [
+      "completablefuture",
+      "completable future",
+      "комплетабл фьюче"
+    ]
+  },
+  {
+    "canonical": "JUnit",
+    "aliases": [
+      "junit",
+      "юнит",
+      "джунит"
+    ]
+  },
+  {
+    "canonical": "Mockito",
+    "aliases": [
+      "mockito",
+      "мокито"
+    ]
+  },
+  {
+    "canonical": "TestNG",
+    "aliases": [
+      "testng",
+      "тестнг"
+    ]
+  },
+  {
+    "canonical": "SOLID",
+    "aliases": [
+      "solid",
+      "солид"
+    ]
+  },
+  {
+    "canonical": "ACID",
+    "aliases": [
+      "acid",
+      "асид"
+    ]
+  },
+  {
+    "canonical": "OOP",
+    "aliases": [
+      "oop",
+      "ооп"
+    ]
+  },
+  {
+    "canonical": "MVC",
+    "aliases": [
+      "mvc",
+      "мвс"
+    ]
+  },
+  {
+    "canonical": "MVVM",
+    "aliases": [
+      "mvvm",
+      "мввм"
+    ]
+  },
+  {
+    "canonical": "Singleton",
+    "aliases": [
+      "singleton",
+      "синглтон"
+    ]
+  },
+  {
+    "canonical": "Builder",
+    "aliases": [
+      "builder",
+      "билдер"
+    ]
+  },
+  {
+    "canonical": "Observer",
+    "aliases": [
+      "observer",
+      "обсервер"
+    ]
+  },
+  {
+    "canonical": "Decorator",
+    "aliases": [
+      "decorator",
+      "декоратор"
+    ]
+  },
+  {
+    "canonical": "Microservice",
+    "aliases": [
+      "microservice",
+      "microservices",
+      "микросервис",
+      "микросервисы"
+    ]
+  },
+  {
+    "canonical": "Monolith",
+    "aliases": [
+      "monolith",
+      "монолит"
+    ]
+  },
+  {
+    "canonical": "Deadlock",
+    "aliases": [
+      "deadlock",
+      "дедлок",
+      "дед лок"
+    ]
+  },
+  {
+    "canonical": "Race condition",
+    "aliases": [
+      "race condition",
+      "состояние гонки"
+    ]
+  },
+  {
+    "canonical": "Big O",
+    "aliases": [
+      "big o",
+      "биг о",
+      "о большое"
+    ]
+  },
+  {
+    "canonical": "PostgreSQL",
+    "aliases": [
+      "postgresql",
+      "postgres",
+      "постгрес",
+      "постгрескл",
+      "постгрес кл",
+      "постгре",
+      "psql"
+    ]
+  },
+  {
+    "canonical": "MySQL",
+    "aliases": [
+      "mysql",
+      "my sql",
+      "майскл",
+      "мускул"
+    ]
+  },
+  {
+    "canonical": "MariaDB",
+    "aliases": [
+      "mariadb",
+      "мариадб",
+      "мариа дб"
+    ]
+  },
+  {
+    "canonical": "MongoDB",
+    "aliases": [
+      "mongodb",
+      "mongo",
+      "монго",
+      "монгодб",
+      "мангодб"
+    ]
+  },
+  {
+    "canonical": "Redis",
+    "aliases": [
+      "redis",
+      "редис",
+      "рэдис"
+    ]
+  },
+  {
+    "canonical": "ClickHouse",
+    "aliases": [
+      "clickhouse",
+      "click house",
+      "кликхаус",
+      "клик хаус",
+      "кликхауз"
+    ]
+  },
+  {
+    "canonical": "Elasticsearch",
+    "aliases": [
+      "elasticsearch",
+      "elastic",
+      "эластик",
+      "эластиксерч",
+      "эластик серч"
+    ]
+  },
+  {
+    "canonical": "Kibana",
+    "aliases": [
+      "kibana",
+      "кибана"
+    ]
+  },
+  {
+    "canonical": "Oracle",
+    "aliases": [
+      "oracle",
+      "оракл"
+    ]
+  },
+  {
+    "canonical": "Cassandra",
+    "aliases": [
+      "cassandra",
+      "касандра",
+      "кассандра"
+    ]
+  },
+  {
+    "canonical": "SQLite",
+    "aliases": [
+      "sqlite",
+      "склит",
+      "склите"
+    ]
+  },
+  {
+    "canonical": "SQL Server",
+    "aliases": [
+      "sql server",
+      "mssql",
+      "мссл"
+    ]
+  },
+  {
+    "canonical": "DynamoDB",
+    "aliases": [
+      "dynamodb",
+      "динамодб"
+    ]
+  },
+  {
+    "canonical": "Memcached",
+    "aliases": [
+      "memcached",
+      "мемкеш",
+      "мемкешед"
+    ]
+  },
+  {
+    "canonical": "Kafka",
+    "aliases": [
+      "kafka",
+      "кафка"
+    ]
+  },
+  {
+    "canonical": "RabbitMQ",
+    "aliases": [
+      "rabbitmq",
+      "rabbit",
+      "рэббит",
+      "реббит",
+      "реббитмк"
+    ]
+  },
+  {
+    "canonical": "Docker",
+    "aliases": [
+      "docker",
+      "докер",
+      "доккер"
+    ]
+  },
+  {
+    "canonical": "Docker Compose",
+    "aliases": [
+      "docker compose",
+      "dockercompose",
+      "докер композ",
+      "докеркомпоз"
+    ]
+  },
+  {
+    "canonical": "Kubernetes",
+    "aliases": [
+      "kubernetes",
+      "k8s",
+      "кубер",
+      "кубернетес",
+      "кубернетис",
+      "кубернетс",
+      "kubernates",
+      "kuberntes"
+    ]
+  },
+  {
+    "canonical": "Helm",
+    "aliases": [
+      "helm",
+      "хелм",
+      "хельм"
+    ]
+  },
+  {
+    "canonical": "Terraform",
+    "aliases": [
+      "terraform",
+      "терраформ",
+      "тераформ"
+    ]
+  },
+  {
+    "canonical": "Ansible",
+    "aliases": [
+      "ansible",
+      "ансибл"
+    ]
+  },
+  {
+    "canonical": "Jenkins",
+    "aliases": [
+      "jenkins",
+      "дженкинс"
+    ]
+  },
+  {
+    "canonical": "GitHub Actions",
+    "aliases": [
+      "github actions",
+      "гитхаб экшенс",
+      "гитхаб экшнс"
+    ]
+  },
+  {
+    "canonical": "GitLab CI",
+    "aliases": [
+      "gitlab ci",
+      "гитлаб сиай"
+    ]
+  },
+  {
+    "canonical": "CI/CD",
+    "aliases": [
+      "cicd",
+      "ci cd",
+      "ci-cd",
+      "сиайсиди",
+      "сиай сиди"
+    ]
+  },
+  {
+    "canonical": "Prometheus",
+    "aliases": [
+      "prometheus",
+      "прометеус",
+      "прометей"
+    ]
+  },
+  {
+    "canonical": "Grafana",
+    "aliases": [
+      "grafana",
+      "графана"
+    ]
+  },
+  {
+    "canonical": "Sentry",
+    "aliases": [
+      "sentry",
+      "сентри"
+    ]
+  },
+  {
+    "canonical": "ELK",
+    "aliases": [
+      "elk",
+      "елк"
+    ]
+  },
+  {
+    "canonical": "Linux",
+    "aliases": [
+      "linux",
+      "линукс",
+      "линух"
+    ]
+  },
+  {
+    "canonical": "Ubuntu",
+    "aliases": [
+      "ubuntu",
+      "убунту"
+    ]
+  },
+  {
+    "canonical": "Debian",
+    "aliases": [
+      "debian",
+      "дебиан"
+    ]
+  },
+  {
+    "canonical": "CentOS",
+    "aliases": [
+      "centos",
+      "центос"
+    ]
+  },
+  {
+    "canonical": "Windows",
+    "aliases": [
+      "windows",
+      "виндовс",
+      "виндоус"
+    ]
+  },
+  {
+    "canonical": "macOS",
+    "aliases": [
+      "macos",
+      "макос",
+      "мак ос"
+    ]
+  },
+  {
+    "canonical": "Bash",
+    "aliases": [
+      "bash",
+      "баш"
+    ]
+  },
+  {
+    "canonical": "PowerShell",
+    "aliases": [
+      "powershell",
+      "пауэршелл",
+      "повершелл"
+    ]
+  },
+  {
+    "canonical": "Git",
+    "aliases": [
+      "git",
+      "гит"
+    ]
+  },
+  {
+    "canonical": "GitHub",
+    "aliases": [
+      "github",
+      "гитхаб",
+      "гит хаб"
+    ]
+  },
+  {
+    "canonical": "GitLab",
+    "aliases": [
+      "gitlab",
+      "гитлаб",
+      "гит лаб"
+    ]
+  },
+  {
+    "canonical": "SVN",
+    "aliases": [
+      "svn",
+      "свн"
+    ]
+  },
+  {
+    "canonical": "HAProxy",
+    "aliases": [
+      "haproxy",
+      "хапрокси"
+    ]
+  },
+  {
+    "canonical": "Istio",
+    "aliases": [
+      "istio",
+      "истио"
+    ]
+  },
+  {
+    "canonical": "AWS",
+    "aliases": [
+      "aws",
+      "авс"
+    ]
+  },
+  {
+    "canonical": "GCP",
+    "aliases": [
+      "gcp",
+      "джисипи"
+    ]
+  },
+  {
+    "canonical": "Azure",
+    "aliases": [
+      "azure",
+      "азур"
+    ]
+  },
+  {
+    "canonical": "S3",
+    "aliases": [
+      "s3",
+      "эс3"
+    ]
+  },
+  {
+    "canonical": "EC2",
+    "aliases": [
+      "ec2",
+      "ес2"
+    ]
+  },
+  {
+    "canonical": "OpenAPI",
+    "aliases": [
+      "openapi",
+      "open api",
+      "swagger",
+      "сваггер"
+    ]
+  },
+  {
+    "canonical": "Protobuf",
+    "aliases": [
+      "protobuf",
+      "протобаф",
+      "протобуф"
+    ]
+  },
+  {
+    "canonical": "IntelliJ IDEA",
+    "aliases": [
+      "intellij",
+      "intellij idea",
+      "интеллидж"
+    ]
+  },
+  {
+    "canonical": "VS Code",
+    "aliases": [
+      "vscode",
+      "vs code",
+      "вскод"
+    ]
+  },
+  {
+    "canonical": "Node.js",
+    "aliases": [
+      "nodejs",
+      "node js",
+      "node",
+      "нода",
+      "нодеджс",
+      "нод джс"
+    ]
+  },
+  {
+    "canonical": "Express",
+    "aliases": [
+      "express",
+      "экспресс"
+    ]
+  },
+  {
+    "canonical": "NestJS",
+    "aliases": [
+      "nestjs",
+      "нестджс",
+      "нест джс"
+    ]
+  },
+  {
+    "canonical": "Django",
+    "aliases": [
+      "django",
+      "джанго"
+    ]
+  },
+  {
+    "canonical": "Flask",
+    "aliases": [
+      "flask",
+      "фласк"
+    ]
+  },
+  {
+    "canonical": "FastAPI",
+    "aliases": [
+      "fastapi",
+      "fast api",
+      "фастапи",
+      "фаст апи"
+    ]
+  },
+  {
+    "canonical": ".NET",
+    "aliases": [
+      "dotnet",
+      "dot net",
+      "дотнет"
+    ]
+  },
+  {
+    "canonical": "ASP.NET",
+    "aliases": [
+      "aspnet",
+      "asp net",
+      "аспнет"
+    ]
+  },
+  {
+    "canonical": "Entity Framework",
+    "aliases": [
+      "entity framework",
+      "ef core",
+      "ентити фреймворк"
+    ]
+  },
+  {
+    "canonical": "Laravel",
+    "aliases": [
+      "laravel",
+      "ларавел",
+      "ларавель"
+    ]
+  },
+  {
+    "canonical": "Symfony",
+    "aliases": [
+      "symfony",
+      "симфони"
+    ]
+  },
+  {
+    "canonical": "React",
+    "aliases": [
+      "react",
+      "реакт",
+      "reactjs",
+      "реактjs"
+    ]
+  },
+  {
+    "canonical": "React Native",
+    "aliases": [
+      "react native",
+      "reactnative",
+      "реакт нейти",
+      "реактнейтив",
+      "реакт нейтив"
+    ]
+  },
+  {
+    "canonical": "Redux",
+    "aliases": [
+      "redux",
+      "редакс",
+      "редукс"
+    ]
+  },
+  {
+    "canonical": "Vue",
+    "aliases": [
+      "vue",
+      "вью",
+      "vuejs",
+      "вьюджс"
+    ]
+  },
+  {
+    "canonical": "Angular",
+    "aliases": [
+      "angular",
+      "ангуляр",
+      "ангулар",
+      "angualr"
+    ]
+  },
+  {
+    "canonical": "Next.js",
+    "aliases": [
+      "nextjs",
+      "next js",
+      "некст",
+      "некстджс"
+    ]
+  },
+  {
+    "canonical": "Nuxt",
+    "aliases": [
+      "nuxt",
+      "nuxtjs",
+      "нукст"
+    ]
+  },
+  {
+    "canonical": "Svelte",
+    "aliases": [
+      "svelte",
+      "свелт",
+      "свелте"
+    ]
+  },
+  {
+    "canonical": "jQuery",
+    "aliases": [
+      "jquery",
+      "джквери"
+    ]
+  },
+  {
+    "canonical": "Webpack",
+    "aliases": [
+      "webpack",
+      "вебпак"
+    ]
+  },
+  {
+    "canonical": "Vite",
+    "aliases": [
+      "vite",
+      "вит"
+    ]
+  },
+  {
+    "canonical": "Tailwind",
+    "aliases": [
+      "tailwind",
+      "тейлвинд",
+      "тэйлвинд"
+    ]
+  },
+  {
+    "canonical": "Bootstrap",
+    "aliases": [
+      "bootstrap",
+      "бутстрап"
+    ]
+  },
+  {
+    "canonical": "Material UI",
+    "aliases": [
+      "material ui",
+      "mui",
+      "материалюай"
+    ]
+  },
+  {
+    "canonical": "ESLint",
+    "aliases": [
+      "eslint",
+      "еслинт"
+    ]
+  },
+  {
+    "canonical": "Prettier",
+    "aliases": [
+      "prettier",
+      "претиер"
+    ]
+  },
+  {
+    "canonical": "npm",
+    "aliases": [
+      "npm",
+      "нпм"
+    ]
+  },
+  {
+    "canonical": "Yarn",
+    "aliases": [
+      "yarn",
+      "ярн"
+    ]
+  },
+  {
+    "canonical": "pnpm",
+    "aliases": [
+      "pnpm",
+      "пнпм"
+    ]
+  },
+  {
+    "canonical": "RxJS",
+    "aliases": [
+      "rxjs",
+      "эрксджс"
+    ]
+  },
+  {
+    "canonical": "Figma",
+    "aliases": [
+      "figma",
+      "фигма"
+    ]
+  },
+  {
+    "canonical": "Android",
+    "aliases": [
+      "android",
+      "андроид",
+      "андройд"
+    ]
+  },
+  {
+    "canonical": "iOS",
+    "aliases": [
+      "ios",
+      "айос",
+      "иос"
+    ]
+  },
+  {
+    "canonical": "Flutter",
+    "aliases": [
+      "flutter",
+      "флаттер",
+      "флатер"
+    ]
+  },
+  {
+    "canonical": "SwiftUI",
+    "aliases": [
+      "swiftui",
+      "свифт юай"
+    ]
+  },
+  {
+    "canonical": "Jetpack Compose",
+    "aliases": [
+      "jetpack compose",
+      "jetpack",
+      "джетпак",
+      "джетпак композ"
+    ]
+  },
+  {
+    "canonical": "Retrofit",
+    "aliases": [
+      "retrofit",
+      "ретрофит"
+    ]
+  },
+  {
+    "canonical": "OkHttp",
+    "aliases": [
+      "okhttp",
+      "окхттп"
+    ]
+  },
+  {
+    "canonical": "Selenium",
+    "aliases": [
+      "selenium",
+      "селениум"
+    ]
+  },
+  {
+    "canonical": "Playwright",
+    "aliases": [
+      "playwright",
+      "плейрайт"
+    ]
+  },
+  {
+    "canonical": "Cypress",
+    "aliases": [
+      "cypress",
+      "сайпресс"
+    ]
+  },
+  {
+    "canonical": "Postman",
+    "aliases": [
+      "postman",
+      "постман"
+    ]
+  },
+  {
+    "canonical": "JMeter",
+    "aliases": [
+      "jmeter",
+      "джметр"
+    ]
+  },
+  {
+    "canonical": "Allure",
+    "aliases": [
+      "allure",
+      "аллюр",
+      "алюр"
+    ]
+  },
+  {
+    "canonical": "REST Assured",
+    "aliases": [
+      "restassured",
+      "ресташуред"
+    ]
+  },
+  {
+    "canonical": "Appium",
+    "aliases": [
+      "appium",
+      "аппиум"
+    ]
+  },
+  {
+    "canonical": "Data Science",
+    "aliases": [
+      "data science",
+      "datascience",
+      "дата саинс",
+      "датасаинс",
+      "дата сайнс",
+      "датасайнс",
+      "дата саенс",
+      "датасаенс",
+      "дата сайенс",
+      "датасайенс"
+    ]
+  },
+  {
+    "canonical": "Machine Learning",
+    "aliases": [
+      "machine learning",
+      "machinelearning",
+      "машинное обучение",
+      "машинлернинг",
+      "мл"
+    ]
+  },
+  {
+    "canonical": "Deep Learning",
+    "aliases": [
+      "deep learning",
+      "deeplearning",
+      "глубокое обучение",
+      "дип лернинг"
+    ]
+  },
+  {
+    "canonical": "Pandas",
+    "aliases": [
+      "pandas",
+      "пандас",
+      "панды"
+    ]
+  },
+  {
+    "canonical": "NumPy",
+    "aliases": [
+      "numpy",
+      "нампи",
+      "нумпай"
+    ]
+  },
+  {
+    "canonical": "TensorFlow",
+    "aliases": [
+      "tensorflow",
+      "тензорфлоу",
+      "тензор флоу"
+    ]
+  },
+  {
+    "canonical": "PyTorch",
+    "aliases": [
+      "pytorch",
+      "пайторч"
+    ]
+  },
+  {
+    "canonical": "Hadoop",
+    "aliases": [
+      "hadoop",
+      "хадуп"
+    ]
+  },
+  {
+    "canonical": "Spark",
+    "aliases": [
+      "spark",
+      "спарк"
+    ]
+  },
+  {
+    "canonical": "Airflow",
+    "aliases": [
+      "airflow",
+      "аирфлоу",
+      "эйрфлоу"
+    ]
+  },
+  {
+    "canonical": "dbt",
+    "aliases": [
+      "dbt",
+      "дбт"
+    ]
+  },
+  {
+    "canonical": "Power BI",
+    "aliases": [
+      "power bi",
+      "powerbi",
+      "повер би",
+      "поверби"
+    ]
+  },
+  {
+    "canonical": "Tableau",
+    "aliases": [
+      "tableau",
+      "табло"
+    ]
+  },
+  {
+    "canonical": "Excel",
+    "aliases": [
+      "excel",
+      "эксель"
+    ]
+  },
+  {
+    "canonical": "ETL",
+    "aliases": [
+      "etl",
+      "етл"
+    ]
+  },
+  {
+    "canonical": "Agile",
+    "aliases": [
+      "agile",
+      "эджайл",
+      "аджайл"
+    ]
+  },
+  {
+    "canonical": "Scrum",
+    "aliases": [
+      "scrum",
+      "скрам"
+    ]
+  },
+  {
+    "canonical": "Kanban",
+    "aliases": [
+      "kanban",
+      "канбан"
+    ]
+  }
+]

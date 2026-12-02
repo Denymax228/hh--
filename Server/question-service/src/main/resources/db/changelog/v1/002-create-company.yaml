@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-company
+      author: question-service
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE catalog.company (
+                id uuid PRIMARY KEY,
+                name varchar(300) NOT NULL,
+                slug varchar(320) NOT NULL,
+                description varchar(4000),
+                created_at timestamptz NOT NULL,
+                updated_at timestamptz NOT NULL,
+                CONSTRAINT uq_company_slug UNIQUE (slug)
+              )
+        - sql:
+            sql: |
+              CREATE TABLE catalog.company_name (
+                id uuid PRIMARY KEY,
+                company_id uuid NOT NULL REFERENCES catalog.company (id),
+                name varchar(300) NOT NULL,
+                normalized_name varchar(320) NOT NULL,
+                is_canonical boolean NOT NULL,
+                created_at timestamptz NOT NULL,
+                CONSTRAINT uq_company_name_normalized UNIQUE (normalized_name)
+              )
+        - sql:
+            sql: CREATE UNIQUE INDEX uq_company_name_canonical ON catalog.company_name (company_id) WHERE is_canonical
+        - sql:
+            sql: CREATE INDEX idx_company_name_company ON catalog.company_name (company_id)
+        - sql:
+            sql: CREATE INDEX idx_company_name_normalized_trgm ON catalog.company_name USING gin (normalized_name gin_trgm_ops)

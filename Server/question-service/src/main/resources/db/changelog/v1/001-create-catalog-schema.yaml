@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-catalog-schema
+      author: question-service
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS catalog
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public

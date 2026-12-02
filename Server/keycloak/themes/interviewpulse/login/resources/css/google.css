@@ -1,0 +1,55 @@
+.ip-google {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1.25rem !important;
+  width: 100% !important;
+  margin: 0 !important;
+  visibility: visible !important;
+}
+
+.ip-google-divider {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  color: color-mix(in srgb, #343a40 70%, white) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+}
+
+.ip-google-divider::before,
+.ip-google-divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, #343a40 12%, white);
+}
+
+.pf-v5-c-login a.ip-google-button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+  height: 3rem !important;
+  min-height: 3rem !important;
+  margin: 0 !important;
+  padding: 0 1rem !important;
+  border: 1px solid color-mix(in srgb, #343a40 55%, white) !important;
+  border-radius: 0.75rem !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #343a40 !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.pf-v5-c-login a.ip-google-button:hover {
+  background: color-mix(in srgb, #343a40 6%, white) !important;
+}
+
+.ip-google-mark {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}

@@ -1,0 +1,59 @@
+server:
+  port: ${SERVER_PORT:8081}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: api-gateway
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 10s
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: question-service-api
+              uri: ${QUESTION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/**
+              filters:
+                - PreserveHostHeader
+                - DedupeResponseHeader=Access-Control-Allow-Origin
+            - id: question-service-openapi
+              uri: ${QUESTION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/v3/api-docs,/v3/api-docs/**,/v3/api-docs.yaml,/swagger-ui.html,/swagger-ui/**
+              filters:
+                - PreserveHostHeader
+                - DedupeResponseHeader=Access-Control-Allow-Origin
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/interviewpulse}
+          audiences:
+            - interviewpulse-api
+
+app:
+  gateway:
+    allowed-hosts: ${GATEWAY_ALLOWED_HOSTS:localhost,127.0.0.1}
+    open-api-server-url: ${OPENAPI_SERVER_URL:}
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:[*],http://127.0.0.1:[*]}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    org.springframework.security: warn
+    org.springframework.cloud.gateway: info

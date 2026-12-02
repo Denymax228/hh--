@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-submission-vacancy
+      author: question-service
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE catalog.interview_submission
+                ADD COLUMN track varchar(32),
+                ADD COLUMN grade varchar(32),
+                ADD CONSTRAINT chk_submission_track CHECK (
+                  track IS NULL OR track IN (
+                    'BACKEND', 'FRONTEND', 'MOBILE', 'QA', 'DEVOPS', 'DATA', 'ANALYTICS', 'FULLSTACK'
+                  )
+                ),
+                ADD CONSTRAINT chk_submission_grade CHECK (
+                  grade IS NULL OR grade IN ('TRAINEE', 'JUNIOR', 'MIDDLE', 'SENIOR')
+                )
+        - sql:
+            sql: CREATE INDEX idx_submission_track_grade ON catalog.interview_submission (track, grade)
+        - sql:
+            sql: |
+              CREATE TABLE catalog.submission_technology (
+                id uuid PRIMARY KEY,
+                submission_id uuid NOT NULL REFERENCES catalog.interview_submission (id),
+                position integer NOT NULL,
+                name varchar(40) NOT NULL,
+                normalized_name varchar(40) NOT NULL,
+                CONSTRAINT uq_submission_technology_position UNIQUE (submission_id, position),
+                CONSTRAINT uq_submission_technology_name UNIQUE (submission_id, normalized_name)
+              )
+        - sql:
+            sql: CREATE INDEX idx_submission_technology_name ON catalog.submission_technology (normalized_name)
