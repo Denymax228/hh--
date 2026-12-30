@@ -69,21 +69,21 @@ export type CreateSubmissionInput = {
 };
 
 export const tracks = [
-  { id: "BACKEND", label: "Backend", placeholder: "Например: Java, Spring" },
-  { id: "FRONTEND", label: "Frontend", placeholder: "Например: React, TypeScript" },
-  { id: "MOBILE", label: "Mobile", placeholder: "Например: Kotlin, Swift" },
+  { id: "BACKEND", label: "Бэкенд", placeholder: "Например: Java, Spring" },
+  { id: "FRONTEND", label: "Фронтенд", placeholder: "Например: React, TypeScript" },
+  { id: "MOBILE", label: "Мобайл", placeholder: "Например: Kotlin, Swift" },
   { id: "QA", label: "QA", placeholder: "Например: Selenium, Postman" },
   { id: "DEVOPS", label: "DevOps", placeholder: "Например: Docker, Kubernetes" },
   { id: "DATA", label: "Data Science", placeholder: "Например: Python, Pandas" },
   { id: "ANALYTICS", label: "Аналитика", placeholder: "Например: SQL, Python" },
-  { id: "FULLSTACK", label: "Fullstack", placeholder: "Например: Java, React" },
+  { id: "FULLSTACK", label: "Фулстек", placeholder: "Например: Java, React" },
 ] as const;
 
 export const grades = [
-  { id: "TRAINEE", label: "Trainee" },
-  { id: "JUNIOR", label: "Junior" },
-  { id: "MIDDLE", label: "Middle" },
-  { id: "SENIOR", label: "Senior" },
+  { id: "TRAINEE", label: "Стажёр" },
+  { id: "JUNIOR", label: "Джуниор" },
+  { id: "MIDDLE", label: "Мидл" },
+  { id: "SENIOR", label: "Сеньор" },
 ] as const;
 
 export function technologyPlaceholder(track: string | null) {
@@ -107,7 +107,20 @@ export function statusLabel(status: string) {
   if (status === "REJECTED") {
     return "Отклонён";
   }
-  return status;
+  return "Статус неизвестен";
+}
+
+export function statusExplanation(status: string) {
+  if (status === "PENDING") {
+    return "Отзыв на проверке. После публикации вопросы попадут в каталог и статистику компании.";
+  }
+  if (status === "APPROVED") {
+    return "Отзыв опубликован. Вопросы уже учитываются в каталоге.";
+  }
+  if (status === "REJECTED") {
+    return "Отзыв отклонён и в каталог не попал.";
+  }
+  return null;
 }
 
 export function companyLabel(submission: Pick<Submission, "proposedCompanyName" | "requestedCompanyId">) {
@@ -129,8 +142,8 @@ export function getSubmission(id: string, signal?: AbortSignal) {
   return apiGet<Submission>(`/api/v1/submissions/${id}`, signal);
 }
 
-export function createSubmission(input: CreateSubmissionInput) {
-  return apiSend<Submission>("POST", "/api/v1/submissions", input);
+export function createSubmission(input: CreateSubmissionInput, signal?: AbortSignal) {
+  return apiSend<Submission>("POST", "/api/v1/submissions", input, signal);
 }
 
 export function listModeration(status: string, page: number, signal?: AbortSignal) {
