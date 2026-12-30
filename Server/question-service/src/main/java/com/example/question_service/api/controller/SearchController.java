@@ -17,6 +17,7 @@ public interface SearchController {
     @GetMapping
     SearchResponse search(
             @RequestParam(required = false) String query,
-            @RequestParam(defaultValue = "8") int limit
+            @RequestParam(defaultValue = "8") int limit,
+            @RequestParam(required = false) String type
     );
 }

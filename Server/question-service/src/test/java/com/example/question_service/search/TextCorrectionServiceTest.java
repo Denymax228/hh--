@@ -30,6 +30,8 @@ class TextCorrectionServiceTest {
     @Test
     void kubernetesAliasIsCanonical() {
         assertEquals("Kubernetes", service.suggest("кубер"));
+        assertEquals("Kubernetes", service.suggest("Kuber"));
+        assertEquals("Kubernetes", service.suggest("kuber"));
     }
 
     @Test
@@ -57,7 +59,11 @@ class TextCorrectionServiceTest {
         assertEquals("Сбер", service.suggest("сбир"));
         assertEquals("Сбер банк", service.suggest("сбир банк"));
         assertEquals("Альфа банк", service.suggest("алфа банк"));
-        assertEquals("Тинькофф", service.suggest("тинькоф"));
+        assertEquals("Т-Банк", service.suggest("тинькоф"));
+        assertEquals("Wildberries", service.suggest("Wildberies"));
+        assertEquals("TypeScript", service.suggest("Typescrip"));
+        assertEquals("PostgreSQL", service.suggest("Postgress"));
+        assertEquals("JavaScript", service.suggest("javascrip"));
     }
 
     @Test
@@ -94,6 +100,7 @@ class TextCorrectionServiceTest {
         assertTrue(Arrays.asList(synonyms.get("тинькофф")).contains("т-банк"));
         assertTrue(Arrays.asList(synonyms.get("озон")).contains("ozon"));
         assertTrue(Arrays.asList(synonyms.get("вайлдберриз")).contains("wildberries"));
+        assertTrue(Arrays.asList(synonyms.get("typescript")).contains("ts"));
         assertTrue(Arrays.asList(synonyms.get("альфа")).contains("alfabank"));
     }
 

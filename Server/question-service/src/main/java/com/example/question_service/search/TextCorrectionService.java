@@ -48,12 +48,14 @@ public class TextCorrectionService {
 
     private final SearchQueryNormalizer normalizer;
     private final List<Entry> entries;
-    private final List<String> companyForms;
+    private final List<CompanyEntry> companyForms;
+    private final java.util.Set<String> curatedCompanyForms;
 
     public TextCorrectionService(SearchQueryNormalizer normalizer, TermDictionary dictionary) {
         this.normalizer = normalizer;
         this.entries = entries(dictionary);
         this.companyForms = companyForms(dictionary);
+        this.curatedCompanyForms = curatedForms(dictionary);
     }
 
     public String suggest(String text) {
@@ -63,6 +65,10 @@ public class TextCorrectionService {
         String trimmed = text.trim().replaceAll("\\s+", " ");
         if (trimmed.length() < 2) {
             return null;
+        }
+        String company = wholeCompanySuggestion(trimmed);
+        if (company != null) {
+            return company;
         }
         String base = swapInvalidLatinWords(chooseBase(trimmed));
         base = fixRussianWords(base);
@@ -139,6 +145,27 @@ public class TextCorrectionService {
         return null;
     }
 
+    private String wholeCompanySuggestion(String text) {
+        String key = normalize(text);
+        if (key.length() < 4 || key.contains(" ") || exactCompany(key) || exactTermVariant(text)) {
+            return null;
+        }
+        int limit = key.length() >= 8 ? 2 : 1;
+        CompanyMatch best = null;
+        for (CompanyEntry company : companyForms) {
+            for (String form : company.forms()) {
+                CompanyMatch candidate = companyMatch(key, company.canonical(), form, limit, curatedCompanyForms.contains(form));
+                if (candidate != null && (best == null || candidate.betterThan(best))) {
+                    best = candidate;
+                }
+            }
+        }
+        if (best == null || best.canonical().equalsIgnoreCase(text)) {
+            return null;
+        }
+        return best.canonical();
+    }
+
     private String replaceCompanyTypos(String text) {
         return replaceWords(text, this::companyReplacement);
     }
@@ -150,48 +177,106 @@ public class TextCorrectionService {
             return null;
         }
         int limit = key.length() >= 8 ? 2 : 1;
-        String best = null;
-        int bestDistance = limit + 1;
-        int bestPrefix = -1;
-        int bestDelta = Integer.MAX_VALUE;
-        for (String form : companyForms) {
-            if (form.length() < 4 || form.charAt(0) != key.charAt(0)) {
-                continue;
-            }
-            int distance = levenshtein(key, form, limit);
-            if (distance <= 0 || distance > limit) {
-                continue;
-            }
-            if (distance == 2 && commonInOrder(key, form) < 3) {
-                continue;
-            }
-            int prefix = commonPrefix(key, form);
-            int delta = Math.abs(form.length() - key.length());
-            if (distance < bestDistance
-                    || (distance == bestDistance && prefix > bestPrefix)
-                    || (distance == bestDistance && prefix == bestPrefix && delta < bestDelta)) {
-                best = form;
-                bestDistance = distance;
-                bestPrefix = prefix;
-                bestDelta = delta;
+        CompanyMatch best = null;
+        for (CompanyEntry company : companyForms) {
+            for (String form : company.forms()) {
+                CompanyMatch candidate = companyMatch(key, form, form, limit, curatedCompanyForms.contains(form));
+                if (candidate != null && (best == null || candidate.betterThan(best))) {
+                    best = candidate;
+                }
             }
         }
-        return best;
+        return best == null ? null : best.canonical();
     }
 
-    private boolean exactCompany(String key) {
-        return companyForms.contains(key);
+    private static CompanyMatch companyMatch(String key, String canonical, String form, int limit, boolean curated) {
+        if (form.length() < 4 || form.charAt(0) != key.charAt(0)) {
+            return null;
+        }
+        int distance = levenshtein(key, form, limit);
+        if (distance <= 0 || distance > limit) {
+            return null;
+        }
+        if (distance == 2 && commonInOrder(key, form) < 3) {
+            return null;
+        }
+        return new CompanyMatch(
+                canonical,
+                distance,
+                Math.abs(form.length() - key.length()),
+                sameIndexMatches(key, form),
+                commonPrefix(key, form),
+                curated
+        );
     }
 
-    private static List<String> companyForms(TermDictionary dictionary) {
+    private static java.util.Set<String> curatedForms(TermDictionary dictionary) {
         java.util.LinkedHashSet<String> forms = new java.util.LinkedHashSet<>();
-        for (String form : dictionary.companyForms()) {
+        for (String form : dictionary.curatedCompanyForms()) {
             String key = normalize(form);
             if (!key.isBlank()) {
                 forms.add(key);
             }
         }
-        return List.copyOf(forms);
+        return java.util.Set.copyOf(forms);
+    }
+
+    private static int sameIndexMatches(String left, String right) {
+        int count = 0;
+        int limit = Math.min(left.length(), right.length());
+        for (int i = 0; i < limit; i++) {
+            if (left.charAt(i) == right.charAt(i)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private boolean exactCompany(String key) {
+        for (CompanyEntry company : companyForms) {
+            if (company.forms().contains(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<CompanyEntry> companyForms(TermDictionary dictionary) {
+        java.util.LinkedHashMap<String, java.util.LinkedHashSet<String>> grouped = new java.util.LinkedHashMap<>();
+        for (TermDictionary.KnownCompany company : dictionary.companies()) {
+            String canonical = company.canonical() == null ? "" : company.canonical().trim();
+            if (canonical.isBlank()) {
+                continue;
+            }
+            java.util.LinkedHashSet<String> forms = grouped.computeIfAbsent(canonical, ignored -> new java.util.LinkedHashSet<>());
+            addForm(forms, canonical);
+            for (String alias : company.aliases()) {
+                addForm(forms, alias);
+            }
+        }
+        for (String form : dictionary.companyForms()) {
+            String key = normalize(form);
+            if (key.isBlank()) {
+                continue;
+            }
+            boolean known = grouped.values().stream().anyMatch(forms -> forms.contains(key));
+            if (!known) {
+                grouped.computeIfAbsent(form, ignored -> new java.util.LinkedHashSet<>()).add(key);
+            }
+        }
+        List<CompanyEntry> entries = new ArrayList<>();
+        grouped.forEach((canonical, forms) -> entries.add(new CompanyEntry(canonical, List.copyOf(forms))));
+        return List.copyOf(entries);
+    }
+
+    private static void addForm(java.util.Set<String> forms, String value) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        String form = normalize(value);
+        if (!form.isBlank()) {
+            forms.add(form);
+        }
     }
 
     private static int commonPrefix(String left, String right) {
@@ -321,30 +406,43 @@ public class TextCorrectionService {
                 return byVariant;
             }
         }
-        if (!hasCyrillic(key)) {
-            return null;
-        }
         int limit = distanceLimit(key.length());
         if (limit == 0) {
             return null;
         }
-        Entry best = null;
-        int bestDistance = limit + 1;
-        int bestLength = -1;
+        TermMatch best = null;
         for (Entry entry : entries) {
             for (String form : entry.forms()) {
+                if (!hasCyrillic(key) && (form.isEmpty() || form.charAt(0) != key.charAt(0))) {
+                    continue;
+                }
                 int distance = levenshtein(key, form, limit);
                 if (distance < 0 || distance > limit) {
                     continue;
                 }
-                if (distance < bestDistance || (distance == bestDistance && form.length() > bestLength)) {
-                    best = entry;
-                    bestDistance = distance;
-                    bestLength = form.length();
+                TermMatch candidate = new TermMatch(
+                        entry,
+                        distance,
+                        Math.abs(form.length() - key.length()),
+                        key.startsWith(form) || form.startsWith(key),
+                        commonPrefix(key, form),
+                        form.length()
+                );
+                if (best == null || candidate.betterThan(best)) {
+                    best = candidate;
                 }
             }
         }
-        return best;
+        return best == null ? null : best.entry();
+    }
+
+    private boolean exactTermVariant(String text) {
+        for (String variant : normalizer.variants(text)) {
+            if (exactEntry(normalize(variant)) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Entry exactEntry(String key) {
@@ -409,6 +507,27 @@ public class TextCorrectionService {
         String form = normalize(value);
         if (!forms.contains(form)) {
             forms.add(form);
+        }
+    }
+
+    private record CompanyEntry(String canonical, List<String> forms) {
+    }
+
+    private record CompanyMatch(String canonical, int distance, int delta, int sameIndex, int prefix, boolean curated) {
+        boolean betterThan(CompanyMatch other) {
+            if (distance != other.distance) {
+                return distance < other.distance;
+            }
+            if (delta != other.delta) {
+                return delta < other.delta;
+            }
+            if (sameIndex != other.sameIndex) {
+                return sameIndex > other.sameIndex;
+            }
+            if (curated != other.curated) {
+                return curated;
+            }
+            return prefix > other.prefix;
         }
     }
 
@@ -540,6 +659,24 @@ public class TextCorrectionService {
     }
 
     private record Entry(String canonical, List<String> forms) {
+    }
+
+    private record TermMatch(Entry entry, int distance, int delta, boolean prefix, int commonPrefix, int formLength) {
+        boolean betterThan(TermMatch other) {
+            if (distance != other.distance) {
+                return distance < other.distance;
+            }
+            if (prefix != other.prefix) {
+                return prefix;
+            }
+            if (delta != other.delta) {
+                return delta < other.delta;
+            }
+            if (commonPrefix != other.commonPrefix) {
+                return commonPrefix > other.commonPrefix;
+            }
+            return formLength > other.formLength;
+        }
     }
 
     private record Span(int start, int end, String text) {

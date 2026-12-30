@@ -4,6 +4,7 @@ import com.example.question_service.dao.service.CompanyServiceDao;
 import com.example.question_service.domain.model.CompanyModel;
 import com.example.question_service.domain.model.TrackCatalog;
 import com.example.question_service.domain.normalization.CompanyNameNormalizer;
+import com.example.question_service.domain.normalization.QuestionTextQuality;
 import com.example.question_service.domain.service.Pages;
 import com.example.question_service.exception.NotFoundException;
 import com.meilisearch.sdk.Client;
@@ -45,6 +46,7 @@ public class CatalogSearchService {
     private final ObjectProvider<Client> clients;
     private final SearchQueryNormalizer normalizer;
     private final CompanyServiceDao companyServiceDao;
+    private final DictionarySuggest dictionarySuggest;
     private final JdbcTemplate jdbc;
     private final ExecutorService executor = Executors.newCachedThreadPool(task -> {
         Thread thread = new Thread(task, "meili-search");
@@ -86,6 +88,10 @@ public class CatalogSearchService {
     }
 
     public List<SearchHit> suggest(String query, int limit) {
+        return suggest(query, limit, null);
+    }
+
+    public List<SearchHit> suggest(String query, int limit, String type) {
         if (query == null || query.isBlank()) {
             return List.of();
         }
@@ -94,18 +100,112 @@ public class CatalogSearchService {
             return List.of();
         }
         int safeLimit = Math.min(Math.max(limit, 1), 20);
+        String filter = typeFilter(type);
+        List<SearchHit> hits = new ArrayList<>();
         if (properties.enabled()) {
             try {
-                List<SearchHit> hits = new ArrayList<>(search(null, query, safeLimit).hits());
-                if (hits.stream().noneMatch(hit -> "track".equals(hit.type()))) {
-                    hits.addAll(0, fallbackTracks(query, safeLimit));
-                }
-                return hits.size() > safeLimit ? hits.subList(0, safeLimit) : hits;
+                hits.addAll(search(filter, query, Math.max(safeLimit, 12)).hits());
             } catch (RuntimeException exception) {
                 log.warn("Meilisearch suggest failed, using PostgreSQL", exception);
+                hits.addAll(fallback(query, safeLimit));
+            }
+        } else {
+            hits.addAll(fallback(query, safeLimit));
+        }
+        hits.addAll(dictionaryHits(query, type, Math.max(safeLimit, 12)));
+        if ((type == null || type.isBlank() || "track".equals(type))
+                && hits.stream().noneMatch(hit -> "track".equals(hit.type()))) {
+            hits.addAll(fallbackTracks(query, safeLimit));
+        }
+        return usableHits(dedupe(hits, type, query, safeLimit));
+    }
+
+    private List<SearchHit> dictionaryHits(String query, String type, int limit) {
+        List<SearchHit> hits = new ArrayList<>();
+        if (type == null || type.isBlank() || "technology".equals(type)) {
+            hits.addAll(dictionarySuggest.technologies(query, limit));
+        }
+        if (type == null || type.isBlank() || "company".equals(type)) {
+            hits.addAll(dictionarySuggest.companies(query, limit));
+        }
+        return hits;
+    }
+
+    private static String typeFilter(String type) {
+        if (type == null || type.isBlank()) {
+            return null;
+        }
+        return switch (type) {
+            case "company", "question", "technology", "track" -> "type = \"" + type + "\"";
+            default -> null;
+        };
+    }
+
+    private List<SearchHit> dedupe(List<SearchHit> hits, String type, String query, int limit) {
+        LinkedHashMap<String, SearchHit> unique = new LinkedHashMap<>();
+        for (SearchHit hit : hits) {
+            if (type != null && !type.isBlank() && !type.equals(hit.type())) {
+                continue;
+            }
+            if (!relevantHit(hit, query)) {
+                continue;
+            }
+            String key = hit.type() + ":" + (hit.title() == null ? hit.id() : hit.title().toLowerCase());
+            SearchHit existing = unique.get(key);
+            if (existing == null) {
+                unique.put(key, hit);
+                continue;
+            }
+            if (existing.companyId() == null && hit.companyId() != null) {
+                unique.put(key, hit);
             }
         }
-        return fallback(query, safeLimit);
+        List<SearchHit> ranked = new ArrayList<>(unique.values());
+        ranked.sort((left, right) -> {
+            int catalog = Boolean.compare(right.companyId() != null, left.companyId() != null);
+            if (catalog != 0 && "company".equals(left.type()) && "company".equals(right.type())) {
+                return catalog;
+            }
+            double leftScore = rankScore(left, query);
+            double rightScore = rankScore(right, query);
+            int byScore = Double.compare(rightScore, leftScore);
+            if (byScore != 0) {
+                return byScore;
+            }
+            int leftLength = left.title() == null ? Integer.MAX_VALUE : left.title().length();
+            int rightLength = right.title() == null ? Integer.MAX_VALUE : right.title().length();
+            int byLength = Integer.compare(leftLength, rightLength);
+            if (byLength != 0) {
+                return byLength;
+            }
+            String leftTitle = left.title() == null ? "" : left.title();
+            String rightTitle = right.title() == null ? "" : right.title();
+            return String.CASE_INSENSITIVE_ORDER.compare(leftTitle, rightTitle);
+        });
+        return ranked.size() > limit ? ranked.subList(0, limit) : ranked;
+    }
+
+    private boolean relevantHit(SearchHit hit, String query) {
+        if (hit == null || hit.title() == null) {
+            return false;
+        }
+        if ("question".equals(hit.type()) || "track".equals(hit.type())) {
+            return true;
+        }
+        return rankScore(hit, query) > 0;
+    }
+
+    private double rankScore(SearchHit hit, String query) {
+        double dictionary = dictionarySuggest.relevance(query, hit.type(), hit.title());
+        if (dictionary > 0) {
+            return dictionary;
+        }
+        String title = DictionarySuggest.normalize(hit.title());
+        String needle = DictionarySuggest.normalize(query);
+        if (!needle.isBlank() && (title.startsWith(needle) || title.contains(needle))) {
+            return 0.6;
+        }
+        return 0;
     }
 
     private Merged search(String filter, String query, int limit) {
@@ -216,7 +316,13 @@ public class CatalogSearchService {
             hits.addAll(fallbackQuestions(query, limit - hits.size()));
         }
         if (hits.size() < limit) {
+            hits.addAll(dictionarySuggest.companies(query, limit - hits.size()));
+        }
+        if (hits.size() < limit) {
             hits.addAll(fallbackTechnologies(query, limit - hits.size()));
+        }
+        if (hits.size() < limit) {
+            hits.addAll(dictionarySuggest.technologies(query, limit - hits.size()));
         }
         if (hits.size() < limit) {
             hits.addAll(fallbackTracks(query, limit - hits.size()));
@@ -365,6 +471,12 @@ public class CatalogSearchService {
 
     private static double score(Object value) {
         return value instanceof Number number ? number.doubleValue() : 0;
+    }
+
+    private static List<SearchHit> usableHits(List<SearchHit> hits) {
+        return hits.stream()
+                .filter(hit -> !"question".equals(hit.type()) || QuestionTextQuality.usable(hit.title()))
+                .toList();
     }
 
     private static UUID uuid(String value) {

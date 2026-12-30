@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,6 +49,7 @@ public class CatalogSearchIndex {
             wait(index.deleteAllDocuments());
             List<CatalogDocument> documents = new ArrayList<>();
             documents.addAll(loadCompanies(null));
+            documents.addAll(loadKnownCompanies());
             documents.addAll(loadQuestions(null));
             documents.addAll(loadTechnologies());
             documents.addAll(loadTracks());
@@ -60,10 +62,41 @@ public class CatalogSearchIndex {
 
     public void upsertCompany(UUID companyId) {
         add(loadCompanies(companyId));
+        refreshKnownCompanies();
+    }
+
+    public void refreshKnownCompanies() {
+        if (!properties.enabled()) {
+            return;
+        }
+        try {
+            List<String> stale = new ArrayList<>();
+            for (TermDictionary.KnownCompany company : terms.companies()) {
+                stale.add(DictionarySuggest.knownCompanyId(company.canonical()));
+            }
+            if (!stale.isEmpty()) {
+                wait(catalogIndex().deleteDocuments(stale));
+            }
+            add(loadKnownCompanies());
+        } catch (RuntimeException exception) {
+            log.warn("Meilisearch known company refresh failed", exception);
+        }
     }
 
     public void upsertQuestion(UUID questionId) {
         add(loadQuestions(questionId));
+    }
+
+    public void deleteQuestions(Collection<UUID> questionIds) {
+        if (!properties.enabled() || questionIds == null || questionIds.isEmpty()) {
+            return;
+        }
+        try {
+            List<String> ids = questionIds.stream().map(id -> "question_" + id).toList();
+            wait(catalogIndex().deleteDocuments(ids));
+        } catch (RuntimeException exception) {
+            log.warn("Meilisearch question delete failed", exception);
+        }
     }
 
     public void refreshTechnologies() {
@@ -200,6 +233,58 @@ public class CatalogSearchIndex {
         return documents;
     }
 
+    private List<CatalogDocument> loadKnownCompanies() {
+        LinkedHashSet<String> taken = new LinkedHashSet<>();
+        jdbc.query("SELECT name FROM catalog.company", rs -> {
+            taken.add(normalizeName(rs.getString(1)));
+        });
+        jdbc.query("SELECT name FROM catalog.company_name", rs -> {
+            taken.add(normalizeName(rs.getString(1)));
+        });
+        List<CatalogDocument> documents = new ArrayList<>();
+        for (TermDictionary.KnownCompany company : terms.companies()) {
+            if (company.canonical() == null || company.canonical().isBlank()) {
+                continue;
+            }
+            if (matchesTaken(taken, company)) {
+                continue;
+            }
+            List<String> aliases = new ArrayList<>();
+            aliases.add(company.canonical());
+            aliases.addAll(company.aliases());
+            documents.add(new CatalogDocument(
+                    DictionarySuggest.knownCompanyId(company.canonical()),
+                    "company",
+                    company.canonical(),
+                    splitForms(aliases),
+                    List.of(),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    0
+            ));
+        }
+        return documents;
+    }
+
+    private static boolean matchesTaken(LinkedHashSet<String> taken, TermDictionary.KnownCompany company) {
+        if (taken.contains(normalizeName(company.canonical()))) {
+            return true;
+        }
+        for (String alias : company.aliases()) {
+            if (taken.contains(normalizeName(alias))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizeName(String value) {
+        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT).replace('ё', 'е').trim();
+    }
+
     private List<CatalogDocument> loadQuestions(UUID questionId) {
         String filter = questionId == null ? "" : " AND q.id = ?";
         Object[] args = questionId == null ? new Object[]{} : new Object[]{questionId};
@@ -240,7 +325,7 @@ public class CatalogSearchIndex {
     }
 
     private List<CatalogDocument> loadTechnologies() {
-        List<CatalogDocument> documents = new ArrayList<>();
+        Map<String, CatalogDocument> documents = new HashMap<>();
         jdbc.query("""
                 SELECT st.normalized_name, MIN(st.name), COUNT(*)
                 FROM catalog.submission_technology st
@@ -249,8 +334,8 @@ public class CatalogSearchIndex {
                 GROUP BY st.normalized_name
                 """, rs -> {
             String normalized = rs.getString(1);
-            String title = rs.getString(2);
-            documents.add(new CatalogDocument(
+            String title = canonicalTechnology(normalized, rs.getString(2));
+            documents.put(technologyId(normalized), new CatalogDocument(
                     technologyId(normalized),
                     "technology",
                     title,
@@ -264,7 +349,48 @@ public class CatalogSearchIndex {
                     rs.getInt(3)
             ));
         });
-        return documents;
+        for (TermDictionary.SearchTerm term : terms.terms()) {
+            if (term.canonical() == null || term.canonical().isBlank()) {
+                continue;
+            }
+            String normalized = term.canonical().trim().toLowerCase(java.util.Locale.ROOT);
+            String id = technologyId(normalized);
+            if (documents.containsKey(id)) {
+                continue;
+            }
+            List<String> aliases = new ArrayList<>();
+            aliases.add(term.canonical());
+            aliases.addAll(term.aliases());
+            documents.put(id, new CatalogDocument(
+                    id,
+                    "technology",
+                    term.canonical(),
+                    splitForms(aliases),
+                    List.of(term.canonical()),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    0
+            ));
+        }
+        return new ArrayList<>(documents.values());
+    }
+
+    private String canonicalTechnology(String normalized, String fallback) {
+        String key = normalized == null ? "" : normalized.trim().toLowerCase(java.util.Locale.ROOT);
+        for (TermDictionary.SearchTerm term : terms.terms()) {
+            if (term.canonical() != null && term.canonical().trim().toLowerCase(java.util.Locale.ROOT).equals(key)) {
+                return term.canonical();
+            }
+            for (String alias : term.aliases()) {
+                if (alias != null && alias.trim().toLowerCase(java.util.Locale.ROOT).equals(key)) {
+                    return term.canonical();
+                }
+            }
+        }
+        return fallback;
     }
 
     private List<CatalogDocument> loadTracks() {

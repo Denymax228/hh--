@@ -13,8 +13,8 @@ public class SearchControllerImpl implements SearchController {
     private final CatalogSearchService catalogSearchService;
 
     @Override
-    public SearchResponse search(String query, int limit) {
-        return new SearchResponse(catalogSearchService.suggest(query, limit).stream()
+    public SearchResponse search(String query, int limit, String type) {
+        return new SearchResponse(catalogSearchService.suggest(query, limit, type).stream()
                 .map(hit -> new SearchHitResponse(hit.type(), hit.id(), hit.title(), hit.companyId(), hit.questionId()))
                 .toList());
     }

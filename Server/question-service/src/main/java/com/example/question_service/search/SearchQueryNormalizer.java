@@ -50,7 +50,9 @@ public class SearchQueryNormalizer {
         }
         LinkedHashSet<String> unique = new LinkedHashSet<>();
         add(unique, trimmed);
-        add(unique, layoutSwap(trimmed));
+        if (trimmed.length() >= 3) {
+            add(unique, layoutSwap(trimmed));
+        }
         add(unique, transliterate(trimmed));
         return List.copyOf(unique);
     }
