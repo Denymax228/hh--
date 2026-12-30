@@ -1,12 +1,26 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { apiErrorMessage } from "../api/client.ts";
 import { period, type QuestionRanking } from "../api/companies.ts";
 import { listQuestions } from "../api/questions.ts";
-import { Button } from "../components/Button.tsx";
-import { Card } from "../components/Card.tsx";
+import { Button, ButtonLink } from "../components/Button.tsx";
+import { CatalogLink } from "../components/CatalogLink.tsx";
+import { Pager } from "../components/Pager.tsx";
 import { Chip } from "../components/Chip.tsx";
 import { DatePicker } from "../components/DatePicker.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
+import { LoadError } from "../components/LoadError.tsx";
+import { PageMain } from "../components/PageMain.tsx";
+import { SearchBar } from "../components/SearchBar.tsx";
+import { formatIsoDate, isIsoDate, mentionCount } from "../format.ts";
+import { isUsableQuestionText } from "../questionQuality.ts";
+import { useDocumentTitle } from "../useDocumentTitle.ts";
+
+const questionsPageCache = new Map<string, QuestionRanking>();
+
+function questionsCacheKey(from: string, to: string, page: number) {
+  return `${from}\0${to}\0${page}`;
+}
 
 const ranges = [
   { id: "30", label: "30 дней", days: 30 },
@@ -18,130 +32,230 @@ const ranges = [
 export function QuestionsPage() {
   const [params, setParams] = useSearchParams();
   const initial = period();
-  const from = params.get("from") ?? initial.from;
-  const to = params.get("to") ?? initial.to;
+  const fromParam = params.get("from");
+  const toParam = params.get("to");
+  const from = isIsoDate(fromParam) ? fromParam : initial.from;
+  const to = isIsoDate(toParam) ? toParam : initial.to;
+  const invalidDates = Boolean((fromParam && !isIsoDate(fromParam)) || (toParam && !isIsoDate(toParam)));
   const page = parsePage(params.get("page"));
-  const [result, setResult] = useState<QuestionRanking | null>(null);
+  const cached = questionsPageCache.get(questionsCacheKey(from, to, page)) ?? null;
+  const [result, setResult] = useState<QuestionRanking | null>(cached);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cached);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [datesOpen, setDatesOpen] = useState(false);
   const rangeError = from > to;
+  const activeRange = ranges.find((range) => sameRange(range.days, from, to))?.id;
+  useDocumentTitle("Вопросы");
 
   useEffect(() => {
+    if (invalidDates) {
+      setLoading(false);
+      setResult(null);
+      setError("В ссылке указан некорректный период. Выберите даты ещё раз.");
+      return;
+    }
     if (rangeError) {
       setLoading(false);
       setResult(null);
-      setError("Дата начала должна быть не позже даты окончания.");
+      setError("Начало периода должно быть не позже конца периода.");
       return;
     }
     const controller = new AbortController();
+    const key = questionsCacheKey(from, to, page);
+    const cachedPage = questionsPageCache.get(key) ?? null;
+    if (cachedPage) {
+      setResult(cachedPage);
+    }
     setLoading(true);
     setError(null);
     listQuestions(from, to, page, controller.signal)
       .then((data) => {
-        setResult(data);
+        const next = {
+          ...data,
+          content: data.content.filter((question) => isUsableQuestionText(question.canonicalText)),
+        };
+        questionsPageCache.set(key, next);
+        setResult(next);
         setLoading(false);
       })
       .catch((caught: unknown) => {
         if (controller.signal.aborted) {
           return;
         }
-        setResult(null);
-        setError(apiErrorMessage(caught, "Не удалось загрузить вопросы."));
+        setError(apiErrorMessage(caught, "Не удалось загрузить вопросы. Попробуйте ещё раз."));
         setLoading(false);
       });
     return () => controller.abort();
-  }, [from, page, rangeError, to]);
+  }, [from, invalidDates, page, rangeError, reloadToken, to]);
 
   const totalPages = result ? Math.ceil(result.totalElements / result.size) : 0;
-  const activeRange = ranges.find((range) => sameRange(range.days, from, to))?.id;
+  const pageMissing = Boolean(result && result.content.length === 0 && page > 0 && result.totalElements > 0);
 
   function applyRange(days: number | null) {
     const nextTo = today();
     const nextFrom = days == null ? "2000-01-01" : shiftDays(nextTo, days);
+    setDatesOpen(false);
     setRange(setParams, nextFrom, nextTo, 0);
   }
 
+  const showDates = datesOpen;
+
   return (
-    <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-6 py-10">
-      <div className="space-y-8">
-        <div className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight text-graphite md:text-4xl">Вопросы</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-soft md:text-base">
-            Все вопросы, которые уже встречались на собеседованиях. Сначала самые частые.
-          </p>
-        </div>
-        <Card className="space-y-6">
-          <div className="flex flex-wrap gap-2">
-            {ranges.map((range) => (
-              <Chip
-                key={range.id}
-                aria-pressed={activeRange === range.id}
-                className={activeRange === range.id ? "ring-2 ring-primary-action" : ""}
-                onClick={() => applyRange(range.days)}
-              >
-                {range.label}
-              </Chip>
-            ))}
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="block space-y-2">
-              <span className="text-sm font-medium text-soft">С</span>
-              <DatePicker value={from} max={to} onChange={(next) => setRange(setParams, next || period().from, to, 0)} />
-            </label>
-            <label className="block space-y-2">
-              <span className="text-sm font-medium text-soft">По</span>
-              <DatePicker value={to} min={from} onChange={(next) => setRange(setParams, from, next || period().to, 0)} />
-            </label>
-          </div>
-        </Card>
-        {loading ? <p className="text-sm text-muted md:text-base">Загружаем вопросы…</p> : null}
-        {error ? (
-          <Card>
-            <p className="text-sm leading-relaxed text-soft md:text-base">{error}</p>
-          </Card>
-        ) : null}
-        {!loading && result && result.content.length === 0 ? (
-          <Card>
-            <h2 className="text-xl font-semibold tracking-tight text-graphite">За этот период вопросов нет</h2>
-            <p className="mt-2 text-sm leading-relaxed text-soft md:text-base">
-              Вопросы появляются здесь после публикации отзывов.
+    <PageMain width="catalog">
+      <div className="flex flex-col gap-section">
+        <div className="flex flex-col gap-4">
+          <div className="space-y-3">
+            <h1 className="text-3xl font-bold tracking-tight text-graphite md:text-4xl">Вопросы</h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-soft md:text-base">
+              {activeRange === "all"
+                ? "Сначала вопросы, которые встречались чаще. Период: всё время."
+                : `Сначала вопросы, которые встречались чаще. Период: ${formatIsoDate(from)} — ${formatIsoDate(to)}.`}
             </p>
-          </Card>
+          </div>
+          <SearchBar />
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {ranges.map((range) => (
+                <Chip
+                  key={range.id}
+                  aria-pressed={activeRange === range.id}
+                  onClick={() => applyRange(range.days)}
+                >
+                  {range.label}
+                </Chip>
+              ))}
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-primary-action focus-visible:ring-2 focus-visible:ring-primary-action focus-visible:outline-none"
+                aria-expanded={showDates}
+                onClick={() => setDatesOpen((open) => !open)}
+              >
+                {showDates ? "Скрыть даты" : "Указать даты"}
+              </button>
+            </div>
+            {showDates ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="block space-y-2">
+                  <span id="period-from-label" className="text-sm font-medium text-soft">
+                    Начало периода
+                  </span>
+                  <DatePicker
+                    labelledBy="period-from-label"
+                    value={fromParam && !isIsoDate(fromParam) ? fromParam : from}
+                    max={to}
+                    clearLabel="Сбросить период"
+                    onChange={(next) => {
+                      setDatesOpen(true);
+                      setRange(setParams, next || period().from, to, 0);
+                    }}
+                  />
+                </div>
+                <div className="block space-y-2">
+                  <span id="period-to-label" className="text-sm font-medium text-soft">
+                    Конец периода
+                  </span>
+                  <DatePicker
+                    labelledBy="period-to-label"
+                    value={toParam && !isIsoDate(toParam) ? toParam : to}
+                    min={from}
+                    clearLabel="Сбросить период"
+                    onChange={(next) => {
+                      setDatesOpen(true);
+                      setRange(setParams, from, next || period().to, 0);
+                    }}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {loading && !invalidDates && !rangeError ? "Загружаем вопросы…" : ""}
+        </p>
+        {loading && !result && !invalidDates && !rangeError ? (
+          <p className="text-sm text-muted md:text-base">Загружаем вопросы…</p>
+        ) : null}
+        {error ? (
+          <LoadError
+            message={error}
+            onRetry={invalidDates || rangeError ? undefined : () => setReloadToken((value) => value + 1)}
+          />
+        ) : null}
+        {invalidDates || rangeError ? (
+          <Button variant="outline" onClick={() => setRange(setParams, initial.from, initial.to, 0)}>
+            Вернуть период по умолчанию
+          </Button>
+        ) : null}
+        {pageMissing ? (
+          <EmptyState
+            kind="search"
+            title="Такой страницы нет"
+            description="В этом периоде меньше страниц. Откройте первую страницу списка."
+            actions={
+              <ButtonLink
+                to={`/questions?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`}
+                variant="outline"
+              >
+                К первой странице
+              </ButtonLink>
+            }
+          />
+        ) : null}
+        {result && result.content.length === 0 && !pageMissing ? (
+          <EmptyState
+            kind="catalog"
+            title={activeRange === "all" ? "Опубликованных вопросов пока нет" : "За этот период вопросов нет"}
+            description={
+              activeRange === "all"
+                ? "Вопросы появятся после модерации отзывов. Пока можно открыть каталог компаний или рассказать о своём собеседовании."
+                : "Выберите другой период или покажите вопросы за всё время."
+            }
+            actions={
+              activeRange === "all" ? (
+                <>
+                  <ButtonLink to="/companies" variant="primary">
+                    Открыть компании
+                  </ButtonLink>
+                  <ButtonLink to="/reviews/new" variant="outline">
+                    Рассказать о собеседовании
+                  </ButtonLink>
+                </>
+              ) : (
+                <>
+                  <Button variant="primary" onClick={() => applyRange(null)}>
+                    Показать за всё время
+                  </Button>
+                  <ButtonLink to="/companies" variant="outline">
+                    Открыть компании
+                  </ButtonLink>
+                </>
+              )
+            }
+          />
         ) : null}
         {result && result.content.length > 0 ? (
-          <div className="space-y-6">
-            {result.content.map((question, index) => (
-              <Link
-                key={question.questionId}
-                to={`/questions/${question.questionId}`}
-                className="block rounded-2xl focus-visible:ring-2 focus-visible:ring-primary-action focus-visible:outline-none"
-              >
-                <Card>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="text-xl font-semibold tracking-tight text-graphite">{question.canonicalText}</h2>
-                    <span className="text-sm text-muted">{page * result.size + index + 1}</span>
-                  </div>
-                  <p className="mt-2 text-sm text-soft">{mentionCount(question.occurrenceCount)}</p>
-                </Card>
-              </Link>
+          <div aria-busy={loading}>
+            {result.content.map((question) => (
+              <CatalogLink key={question.questionId} to={`/questions/${question.questionId}`}>
+                <h2 className="break-words text-lg font-semibold tracking-tight text-graphite">
+                  {question.canonicalText}
+                </h2>
+                <p className="mt-1 text-sm text-muted tabular-nums">{mentionCount(question.occurrenceCount)}</p>
+              </CatalogLink>
             ))}
           </div>
         ) : null}
-        {result && totalPages > 1 ? (
-          <div className="flex items-center gap-3">
-            <Button variant="outline" disabled={page <= 0} onClick={() => setRange(setParams, from, to, page - 1)}>
-              Назад
-            </Button>
-            <span className="text-sm text-muted">
-              {page + 1} из {totalPages}
-            </span>
-            <Button variant="outline" disabled={page + 1 >= totalPages} onClick={() => setRange(setParams, from, to, page + 1)}>
-              Дальше
-            </Button>
-          </div>
+        {result ? (
+          <Pager
+            page={page}
+            totalPages={totalPages}
+            onPrevious={() => setRange(setParams, from, to, page - 1)}
+            onNext={() => setRange(setParams, from, to, page + 1)}
+          />
         ) : null}
       </div>
-    </main>
+    </PageMain>
   );
 }
 
@@ -184,12 +298,4 @@ function isoDate(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function mentionCount(count: number) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  const word =
-    mod10 === 1 && mod100 !== 11 ? "упоминание" : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? "упоминания" : "упоминаний";
-  return `${count} ${word}`;
 }
