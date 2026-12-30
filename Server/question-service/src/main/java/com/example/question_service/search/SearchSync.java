@@ -34,6 +34,19 @@ public class SearchSync {
         });
     }
 
+    public void questionChanged(UUID questionId) {
+        afterCommit(() -> index.upsertQuestion(questionId));
+    }
+
+    public void questionsRemoved(Collection<UUID> questionIds, Collection<UUID> companyIds) {
+        afterCommit(() -> {
+            index.deleteQuestions(questionIds);
+            for (UUID companyId : companyIds) {
+                index.upsertCompany(companyId);
+            }
+        });
+    }
+
     private void afterCommit(Runnable action) {
         if (!properties.enabled()) {
             return;

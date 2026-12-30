@@ -35,4 +35,8 @@ public class QuestionEntity {
         entity.updatedAt = now;
         return entity;
     }
+
+    public void touch(OffsetDateTime now) {
+        this.updatedAt = now;
+    }
 }

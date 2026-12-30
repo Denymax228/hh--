@@ -71,4 +71,8 @@ public class SubmissionQuestionEntity {
         this.resolvedQuestion = question;
         this.linkedExistingQuestion = linkedExisting;
     }
+
+    public void unlinkQuestion() {
+        this.resolvedQuestion = null;
+    }
 }

@@ -45,6 +45,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/companies", "/api/v1/companies/*/aliases").hasRole("MODERATOR")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/companies/*").hasRole("MODERATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/moderation/questions/delete").hasRole("ADMIN")
                         .requestMatchers("/api/v1/moderation/**").hasRole("MODERATOR")
                         .requestMatchers("/api/v1/submissions", "/api/v1/submissions/**").authenticated()
                         .anyRequest().authenticated()

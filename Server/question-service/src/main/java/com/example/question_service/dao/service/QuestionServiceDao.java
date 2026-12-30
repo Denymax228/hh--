@@ -5,9 +5,15 @@ import com.example.question_service.dao.entity.QuestionPhrasingEntity;
 import com.example.question_service.dao.repository.QuestionEntityRepo;
 import com.example.question_service.dao.repository.QuestionOccurrenceEntityRepo;
 import com.example.question_service.dao.repository.QuestionPhrasingEntityRepo;
+import com.example.question_service.dao.repository.SubmissionQuestionEntityRepo;
+import com.example.question_service.domain.model.ModeratedQuestion;
+import com.example.question_service.domain.model.ModeratedQuestionPage;
 import com.example.question_service.domain.model.QuestionModel;
 import com.example.question_service.domain.model.ResolvedQuestion;
 import com.example.question_service.domain.normalization.QuestionText;
+import com.example.question_service.domain.normalization.QuestionTextNormalizer;
+import com.example.question_service.domain.normalization.QuestionTextQuality;
+import com.example.question_service.domain.service.Pages;
 import com.example.question_service.exception.ConflictException;
 import com.example.question_service.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +22,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +39,7 @@ public class QuestionServiceDao {
     private final QuestionEntityRepo questionEntityRepo;
     private final QuestionPhrasingEntityRepo phrasingRepo;
     private final QuestionOccurrenceEntityRepo occurrenceRepo;
+    private final SubmissionQuestionEntityRepo submissionQuestionRepo;
     private final AdvisoryLock advisoryLock;
     private final JdbcTemplate jdbcTemplate;
 
@@ -125,6 +135,103 @@ public class QuestionServiceDao {
     }
 
     @Transactional(readOnly = true)
+    public ModeratedQuestionPage listPublished(String query, int page, int size) {
+        int safePage = Pages.page(page);
+        int safeSize = Pages.size(size);
+        String needle = query == null ? "" : query.trim();
+        String like = needle.isEmpty() ? "" : like(needle);
+        Long total = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM (
+                    SELECT q.id
+                    FROM catalog.question q
+                    JOIN catalog.question_phrasing canon ON canon.question_id = q.id AND canon.is_canonical
+                    JOIN catalog.question_occurrence o ON o.question_id = q.id
+                    WHERE (? = '' OR canon.text ILIKE ? ESCAPE '\\')
+                    GROUP BY q.id
+                ) published
+                """, Long.class, needle, like);
+        List<ModeratedQuestion> content = jdbcTemplate.query("""
+                SELECT q.id, canon.text, COUNT(o.id) AS occurrences
+                FROM catalog.question q
+                JOIN catalog.question_phrasing canon ON canon.question_id = q.id AND canon.is_canonical
+                JOIN catalog.question_occurrence o ON o.question_id = q.id
+                WHERE (? = '' OR canon.text ILIKE ? ESCAPE '\\')
+                GROUP BY q.id, canon.text
+                ORDER BY occurrences DESC, canon.text
+                LIMIT ? OFFSET ?
+                """, (rs, rowNum) -> new ModeratedQuestion(
+                rs.getObject("id", UUID.class),
+                rs.getString("text"),
+                rs.getLong("occurrences")
+        ), needle, like, safeSize, safePage * safeSize);
+        return new ModeratedQuestionPage(content, safePage, safeSize, total == null ? 0 : total);
+    }
+
+    @Transactional
+    public QuestionModel updateCanonical(UUID id, String rawText) {
+        if (rawText == null || rawText.isBlank()) {
+            throw new IllegalArgumentException("Запишите текст вопроса.");
+        }
+        String text = rawText.trim().replaceAll("\\s+", " ");
+        if (!QuestionTextQuality.usable(text)) {
+            throw new IllegalArgumentException("Запишите вопрос словами, как его задавали. Случайный набор букв сохранить нельзя.");
+        }
+        QuestionText parsed = QuestionTextNormalizer.normalize(text);
+        advisoryLock.lock("question-admin:" + id);
+        advisoryLock.lock("question:" + parsed.normalizedText());
+        QuestionEntity question = questionEntityRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException("Question not found with id: " + id));
+        QuestionPhrasingEntity canonical = phrasingRepo.findByQuestionIdAndCanonicalTrue(id)
+                .orElseThrow(() -> new NotFoundException("Canonical phrasing was not found"));
+        Optional<QuestionPhrasingEntity> existing = phrasingRepo.findByNormalizedText(parsed.normalizedText());
+        if (existing.isPresent() && !existing.get().getId().equals(canonical.getId())) {
+            throw new ConflictException("Такая формулировка уже есть у вопроса", existing.get().getQuestion().getId());
+        }
+        canonical.rewrite(
+                text,
+                parsed.normalizedText(),
+                parsed.tokenSignature(),
+                parsed.coreText(),
+                parsed.coreSignature()
+        );
+        question.touch(OffsetDateTime.now());
+        phrasingRepo.flush();
+        return findById(id);
+    }
+
+    @Transactional
+    public List<UUID> deletePublished(Collection<UUID> ids) {
+        LinkedHashSet<UUID> unique = new LinkedHashSet<>();
+        if (ids != null) {
+            for (UUID id : ids) {
+                if (id != null) {
+                    unique.add(id);
+                }
+            }
+        }
+        if (unique.isEmpty()) {
+            throw new IllegalArgumentException("Выберите хотя бы один вопрос.");
+        }
+        if (unique.size() > 50) {
+            throw new IllegalArgumentException("За один раз можно удалить не больше 50 вопросов.");
+        }
+        LinkedHashSet<UUID> companyIds = new LinkedHashSet<>();
+        for (UUID id : unique) {
+            advisoryLock.lock("question-admin:" + id);
+            if (!questionEntityRepo.existsById(id)) {
+                throw new NotFoundException("Question not found with id: " + id);
+            }
+            companyIds.addAll(occurrenceRepo.findCompanyIdsByQuestionId(id));
+            occurrenceRepo.deleteByQuestionId(id);
+            submissionQuestionRepo.clearResolvedQuestion(id);
+            phrasingRepo.deleteByQuestionId(id);
+            questionEntityRepo.deleteById(id);
+        }
+        questionEntityRepo.flush();
+        return new ArrayList<>(companyIds);
+    }
+
+    @Transactional(readOnly = true)
     public String explainTrigram(String coreText, boolean forceIndex) {
         advisoryLock.applyTrigramThresholds();
         if (forceIndex) {
@@ -159,6 +266,10 @@ public class QuestionServiceDao {
             }
             return null;
         }, coreText, coreText);
+    }
+
+    private static String like(String value) {
+        return "%" + value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
     }
 
     private QuestionHit hit(QuestionPhrasingEntity phrasing) {

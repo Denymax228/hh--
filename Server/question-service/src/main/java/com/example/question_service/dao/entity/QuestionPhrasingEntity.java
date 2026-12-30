@@ -72,4 +72,12 @@ public class QuestionPhrasingEntity {
         entity.createdAt = createdAt;
         return entity;
     }
+
+    public void rewrite(String text, String normalizedText, String tokenSignature, String coreText, String coreSignature) {
+        this.text = text;
+        this.normalizedText = normalizedText;
+        this.tokenSignature = tokenSignature;
+        this.coreText = coreText;
+        this.coreSignature = coreSignature;
+    }
 }
