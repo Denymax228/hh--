@@ -10,6 +10,7 @@ import com.example.question_service.domain.model.SubmissionLineModel;
 import com.example.question_service.domain.model.SubmissionModel;
 import com.example.question_service.domain.normalization.CompanyNameNormalizer;
 import com.example.question_service.domain.normalization.QuestionTextNormalizer;
+import com.example.question_service.domain.normalization.QuestionTextQuality;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.AccessDeniedException;
@@ -50,6 +51,9 @@ public class SubmissionService {
         Set<String> seen = new HashSet<>();
         int position = 0;
         for (String question : questions) {
+            if (!QuestionTextQuality.usable(question)) {
+                throw new IllegalArgumentException("Запишите вопрос словами, как его задавали. Случайный набор букв отправить нельзя.");
+            }
             String normalized = QuestionTextNormalizer.normalize(question).normalizedText();
             if (!seen.add(normalized)) {
                 throw new IllegalArgumentException("Duplicate question in submission: " + question);

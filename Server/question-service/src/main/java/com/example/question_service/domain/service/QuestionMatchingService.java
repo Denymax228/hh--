@@ -8,6 +8,7 @@ import com.example.question_service.domain.normalization.MatchType;
 import com.example.question_service.domain.normalization.QuestionSimilarity;
 import com.example.question_service.domain.normalization.QuestionText;
 import com.example.question_service.domain.normalization.QuestionTextNormalizer;
+import com.example.question_service.domain.normalization.QuestionTextQuality;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +55,7 @@ public class QuestionMatchingService {
             }
         }
         return found.values().stream()
+                .filter(match -> QuestionTextQuality.usable(match.canonicalText()))
                 .sorted(Comparator.comparingDouble(QuestionMatchModel::score).reversed())
                 .limit(10)
                 .toList();

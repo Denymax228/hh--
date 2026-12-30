@@ -6,6 +6,7 @@ import com.example.question_service.domain.model.DynamicsPointModel;
 import com.example.question_service.domain.model.GroupBy;
 import com.example.question_service.domain.model.QuestionCompanyStatModel;
 import com.example.question_service.domain.model.RankedQuestionModel;
+import com.example.question_service.domain.normalization.QuestionTextQuality;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +31,9 @@ public class StatsService {
         requireRange(from, to);
         companyService.get(companyId);
         int safeSize = Pages.size(size);
-        return statsQueryDao.rankByCompany(companyId, from, to, safeSize, Pages.page(page) * safeSize);
+        return statsQueryDao.rankByCompany(companyId, from, to, safeSize, Pages.page(page) * safeSize).stream()
+                .filter(item -> QuestionTextQuality.usable(item.canonicalText()))
+                .toList();
     }
 
     public long companyQuestionCount(UUID companyId, LocalDate from, LocalDate to) {
@@ -47,7 +50,9 @@ public class StatsService {
     public List<RankedQuestionModel> globalQuestions(LocalDate from, LocalDate to, int page, int size) {
         requireRange(from, to);
         int safeSize = Pages.size(size);
-        return statsQueryDao.rankGlobal(from, to, safeSize, Pages.page(page) * safeSize);
+        return statsQueryDao.rankGlobal(from, to, safeSize, Pages.page(page) * safeSize).stream()
+                .filter(item -> QuestionTextQuality.usable(item.canonicalText()))
+                .toList();
     }
 
     public long globalQuestionCount(LocalDate from, LocalDate to) {
