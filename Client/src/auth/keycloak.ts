@@ -45,6 +45,11 @@ export function logout() {
   return keycloak.logout({ redirectUri: window.location.origin });
 }
 
+export function userId() {
+  const parsed = keycloak.tokenParsed;
+  return typeof parsed?.sub === "string" ? parsed.sub : undefined;
+}
+
 export function username() {
   const parsed = keycloak.tokenParsed;
   return typeof parsed?.preferred_username === "string" ? parsed.preferred_username : undefined;

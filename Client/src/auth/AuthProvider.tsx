@@ -1,11 +1,23 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { email, initKeycloak, isAuthenticated, login, loginWithGoogle, logout, register, roles, username } from "./keycloak.ts";
+import {
+  email,
+  initKeycloak,
+  isAuthenticated,
+  login,
+  loginWithGoogle,
+  logout,
+  register,
+  roles,
+  userId,
+  username,
+} from "./keycloak.ts";
 
 type AuthState = {
   ready: boolean;
   failed: boolean;
   authenticated: boolean;
   moderator: boolean;
+  userId?: string;
   name?: string;
   email?: string;
   login: () => Promise<void>;
@@ -20,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [id, setId] = useState<string>();
   const [name, setName] = useState<string>();
   const [mail, setMail] = useState<string>();
   const [moderator, setModerator] = useState(false);
@@ -28,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initKeycloak()
       .then(() => {
         setAuthenticated(isAuthenticated());
+        setId(userId());
         setName(username());
         setMail(email());
         setModerator(roles().includes("MODERATOR"));
@@ -44,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     failed,
     authenticated,
     moderator,
+    userId: id,
     name,
     email: mail,
     login,
