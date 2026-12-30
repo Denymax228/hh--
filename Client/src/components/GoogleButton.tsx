@@ -6,7 +6,7 @@ export function GoogleButton({ className = "", type = "button", ...props }: Goog
   return (
     <button
       type={type}
-      className={`inline-flex h-12 items-center justify-center gap-3 rounded-xl border border-control bg-white px-4 text-sm font-medium text-graphite transition-colors hover:bg-chip focus-visible:ring-2 focus-visible:ring-primary-action focus-visible:ring-offset-2 focus-visible:outline-none active:bg-chip-hover disabled:cursor-not-allowed disabled:bg-chip disabled:text-muted ${className}`}
+      className={`inline-flex h-10 items-center justify-center gap-3 rounded-lg border border-control bg-white px-4 text-sm font-medium text-graphite transition-colors hover:bg-chip focus-visible:ring-2 focus-visible:ring-primary-action focus-visible:ring-offset-2 focus-visible:outline-none active:bg-chip-hover disabled:cursor-not-allowed disabled:bg-chip disabled:text-muted max-lg:min-h-11 pointer-coarse:min-h-11 ${className}`}
       {...props}
     >
       <GoogleMark />

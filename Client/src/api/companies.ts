@@ -62,8 +62,8 @@ export function getCompanyStats(id: string, from: string, to: string, signal?: A
   return apiGet<CompanyStats>(`/api/v1/companies/${id}/stats?${params}`, signal);
 }
 
-export function getCompanyQuestions(id: string, from: string, to: string, signal?: AbortSignal) {
-  const params = new URLSearchParams({ from, to, page: "0", size: "20" });
+export function getCompanyQuestions(id: string, from: string, to: string, signal?: AbortSignal, page = 0) {
+  const params = new URLSearchParams({ from, to, page: String(page), size: "20" });
   return apiGet<QuestionRanking>(`/api/v1/companies/${id}/questions?${params}`, signal);
 }
 

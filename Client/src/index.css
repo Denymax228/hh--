@@ -1,6 +1,28 @@
 @import "tailwindcss";
 
+@custom-variant short {
+  @media (height < 32rem) {
+    @slot;
+  }
+}
+
+@custom-variant narrow {
+  @media (width < 22.5rem) {
+    @slot;
+  }
+}
+
 @theme static {
+  --spacing-page-x: 1rem;
+  --spacing-page-x-sm: 1.5rem;
+  --spacing-page-y: 2rem;
+  --spacing-page-y-sm: 2.5rem;
+  --spacing-section: 2rem;
+  --spacing-section-lg: 3rem;
+  --spacing-stack: 1rem;
+  --spacing-list: 0.75rem;
+  --spacing-inline: 0.75rem;
+
   --color-graphite: #343a40;
   --color-blue: #4389e8;
   --color-lime: #b7e77b;
@@ -19,7 +41,6 @@
   --color-cta-hover: #aae364;
   --color-cta-active: #a1e052;
 
-  --shadow-glow-blue: 0 10px 28px color-mix(in srgb, var(--color-blue) 32%, transparent);
   --shadow-card: 0 12px 32px color-mix(in srgb, var(--color-graphite) 10%, transparent);
 }
 
@@ -39,6 +60,10 @@
   background-color: color-mix(in srgb, var(--color-graphite) 12%, white);
 }
 
+@utility bg-footer {
+  background-color: color-mix(in srgb, var(--color-sky) 48%, white);
+}
+
 @utility text-muted {
   color: color-mix(in srgb, var(--color-graphite) 70%, white);
 }
@@ -49,4 +74,63 @@
 
 @utility text-soft {
   color: color-mix(in srgb, var(--color-graphite) 80%, white);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  overflow-wrap: break-word;
+  overflow: hidden;
+  color-scheme: light;
+  scrollbar-gutter: stable;
+  scrollbar-color: color-mix(in srgb, var(--color-graphite) 35%, white) transparent;
+  scroll-padding-top: calc(4.5rem + env(safe-area-inset-top));
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-sky) 72%, white);
+  color: var(--color-graphite);
+}
+
+:focus-visible {
+  caret-color: var(--color-primary-action);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (width >= 64rem) {
+  html {
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 0;
+  }
+}
+
+@media (height < 32rem) {
+  html {
+    scroll-padding-top: calc(3.25rem + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+body {
+  min-width: 0;
+  overflow: hidden;
 }
